@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ahoy! Englisch</title>
+<meta name="claude:search" content="Eine Englisch-Lern-App für eine Kreuzfahrt nach Singapur, aufgebaut wie Duolingo: Lernpfad mit Einheiten, kurzen Lektionen, XP und Streak. Übungen mit Auswahl, Wort-Bausteinen, Paaren und Hören, dazu ein Spickzettel mit Vorlesefunktion und Hörübungen mit Bordansagen. Heller, maritimer Look in Türkis und Blau.">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ahoy!">
+<meta name="theme-color" content="#fbf7f0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --navy:#0b2f4a; --sea:#0e7ac4; --sea-d:#0a5f99; --sand:#fbf7f0; --card:#ffffff;
+  --line:#e6e1d8; --muted:#6b7280; --ink:#1f2937;
+  --ok:#16a34a; --ok-bg:#dcfce7; --ok-d:#15803d;
+  --bad:#dc2626; --bad-bg:#fee2e2; --bad-d:#b91c1c;
+  --gold:#f59e0b;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--sand);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;font-size:18px;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- Grundlayout ---------- */
+#app{max-width:560px;margin:0 auto;min-height:100%;position:relative}
+.view{padding:calc(12px + var(--safe-t)) 16px calc(96px + var(--safe-b))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;
+  position:sticky;top:0;z-index:5;background:var(--sand);padding:calc(8px + var(--safe-t)) 0 8px;margin-top:calc(-12px - var(--safe-t))}
+.stat{display:flex;align-items:center;gap:4px;font-weight:800;font-size:18px;padding:6px 10px;border-radius:12px}
+.stat.fire{color:#ea580c}.stat.star{color:var(--gold)}.stat.goal{color:var(--sea)}
+.stat.dim{filter:grayscale(1);opacity:.55}
+h1{font-size:26px;margin:4px 0 12px}
+h2{font-size:21px;margin:18px 0 10px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:2px solid var(--line);
+  display:flex;justify-content:center;padding-bottom:var(--safe-b)}
+.tabs .inner{display:flex;max-width:560px;width:100%}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:12px;font-weight:700;color:var(--muted)}
+.tab .ic{font-size:26px;line-height:1;filter:grayscale(1);opacity:.6}
+.tab.on{color:var(--sea)}.tab.on .ic{filter:none;opacity:1}
+
+/* ---------- Karten / Buttons ---------- */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.btn{display:block;width:100%;padding:15px 16px;border-radius:16px;font-weight:800;font-size:18px;letter-spacing:.3px;
+  text-transform:uppercase;background:var(--sea);color:#fff;border-bottom:4px solid var(--sea-d);transition:transform .05s}
+.btn:active{transform:translateY(2px);border-bottom-width:2px}
+.btn[disabled]{background:#e5e7eb;color:#9ca3af;border-bottom-color:#d1d5db}
+.btn.ok{background:var(--ok);border-bottom-color:var(--ok-d)}
+.btn.bad{background:var(--bad);border-bottom-color:var(--bad-d)}
+.btn.ghost{background:#fff;color:var(--sea);border:2px solid var(--line);border-bottom-width:4px}
+.btn.small{padding:10px 12px;font-size:15px}
+
+.banner{border-radius:18px;padding:14px 16px;margin-bottom:14px;color:#fff;
+  background:linear-gradient(135deg,#0e7ac4,#14b8a6);display:flex;align-items:center;gap:12px}
+.banner .big{font-size:34px}
+.banner b{font-size:20px}
+.install{background:#fff7e6;border:2px solid #fcd9a0;color:#7c4a03;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:16px;position:relative}
+.install .x{position:absolute;right:8px;top:6px;font-size:20px;color:#b45309;padding:4px 8px}
+
+/* ---------- Lernpfad ---------- */
+.unit-head{border-radius:18px;color:#fff;padding:14px 16px;margin:22px 0 8px;display:flex;align-items:center;gap:12px;border-bottom:5px solid rgba(0,0,0,.18)}
+.unit-head .em{font-size:32px}
+.unit-head small{display:block;opacity:.9;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.unit-head b{font-size:19px}
+.unit-head.locked{filter:grayscale(.9);opacity:.7}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:44px 0 10px}
+.node{width:74px;height:74px;border-radius:50%;font-size:30px;display:flex;align-items:center;justify-content:center;
+  color:#fff;border-bottom:6px solid rgba(0,0,0,.2);position:relative;transition:transform .05s}
+.node:active{transform:translateY(3px);border-bottom-width:3px}
+.node.lock{background:#e5e7eb!important;color:#9ca3af;border-bottom-color:#cbd5e1}
+.node.cur{box-shadow:0 0 0 6px rgba(14,122,196,.18)}
+.node .lbl{position:absolute;top:100%;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.node.done::after{content:"✓";position:absolute;right:-4px;top:-4px;background:var(--gold);color:#fff;border-radius:50%;width:26px;height:26px;font-size:15px;display:flex;align-items:center;justify-content:center;border:3px solid var(--sand)}
+.start-bubble{position:absolute;bottom:calc(100% + 10px);background:#fff;color:var(--sea);border:2px solid var(--line);font-weight:900;font-size:14px;padding:6px 10px;border-radius:12px;animation:bob 1.4s ease-in-out infinite;white-space:nowrap}
+.start-bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.node-wrap{position:relative;display:flex;justify-content:center;height:100px;align-items:flex-start}
+
+/* ---------- Bottom sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + var(--safe-b));animation:up .2s ease-out}
+.sheet h3{margin:0 0 4px;font-size:22px}
+.sheet p{margin:0 0 16px;color:var(--muted)}
+.sheet .btn+.btn{margin-top:10px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+
+/* ---------- Lektion ---------- */
+#lesson{position:fixed;inset:0;background:#fff;z-index:30;display:flex;flex-direction:column}
+#lesson .lhead{display:flex;align-items:center;gap:12px;padding:calc(12px + var(--safe-t)) 16px 8px;max-width:560px;width:100%;margin:0 auto}
+#lesson .close{font-size:28px;color:#9ca3af;padding:0 4px;line-height:1}
+.pbar{flex:1;height:16px;background:#e5e7eb;border-radius:10px;overflow:hidden}
+.pbar>div{height:100%;background:var(--ok);border-radius:10px;transition:width .35s;position:relative}
+.pbar>div::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;background:rgba(255,255,255,.35);border-radius:3px}
+#lesson .lbody{flex:1;overflow-y:auto;padding:10px 16px 20px;max-width:560px;width:100%;margin:0 auto}
+#lesson .lfoot{border-top:2px solid var(--line);padding:14px 16px calc(14px + var(--safe-b));background:#fff}
+#lesson .lfoot .inner{max-width:560px;margin:0 auto}
+#lesson .lfoot.ok{background:var(--ok-bg);border-top-color:transparent}
+#lesson .lfoot.bad{background:var(--bad-bg);border-top-color:transparent}
+.fb-title{font-weight:900;font-size:21px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.fb-text{font-size:17px;margin-bottom:12px}
+.lfoot.ok .fb-title,.lfoot.ok .fb-text{color:var(--ok-d)}
+.lfoot.bad .fb-title,.lfoot.bad .fb-text{color:var(--bad-d)}
+
+.qtitle{font-size:22px;font-weight:800;margin:10px 0 16px}
+.badge{display:inline-block;background:#ede9fe;color:#6d28d9;font-weight:900;font-size:13px;padding:4px 10px;border-radius:10px;letter-spacing:.5px;margin-bottom:6px}
+.prompt{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.prompt .txt{font-size:21px;font-weight:600;background:#f1f7fc;border:2px solid var(--line);border-radius:16px;padding:12px 14px;position:relative}
+.spk{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:var(--sea);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;border-bottom:4px solid var(--sea-d)}
+.spk:active{transform:translateY(2px);border-bottom-width:2px}
+.spk.slow{background:#fff;color:var(--sea);border:2px solid var(--line);border-bottom-width:4px;width:44px;height:44px;flex-basis:44px;font-size:20px}
+.spk.huge{width:110px;height:110px;flex-basis:110px;font-size:50px;border-radius:26px;border-bottom-width:6px}
+.listen-row{display:flex;justify-content:center;align-items:flex-end;gap:16px;margin:16px 0 26px}
+
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{text-align:left;padding:14px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:#fff;font-size:19px;font-weight:600}
+.choice.sel{border-color:#84c5f4;background:#e8f4fd;color:var(--sea-d)}
+.choice.right{border-color:#86efac;background:var(--ok-bg);color:var(--ok-d)}
+.choice.wrong{border-color:#fca5a5;background:var(--bad-bg);color:var(--bad-d)}
+.choice[disabled]{cursor:default}
+
+/* Intro-Karte */
+.intro{text-align:center;padding:10px 0}
+.intro .en{font-size:30px;font-weight:800;margin:14px 0 6px}
+.intro .de{font-size:21px;color:var(--muted);margin-bottom:16px}
+.hint{background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:10px 12px;font-size:16px;color:#78350f;text-align:left;margin-top:8px}
+
+/* Wort-Bausteine */
+.answer-area{min-height:116px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);
+  padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-bottom:20px;
+  background-image:linear-gradient(to bottom,transparent 55px,var(--line) 55px,var(--line) 57px,transparent 57px);background-size:100% 58px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{padding:9px 13px;border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;background:#fff;font-size:19px;font-weight:600}
+.tile.used{color:transparent;background:#e5e7eb;border-color:#e5e7eb;pointer-events:none}
+
+/* Paare */
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair{padding:14px 8px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;font-size:17px;font-weight:600;min-height:62px}
+.pair.sel{border-color:#84c5f4;background:#e8f4fd;color:var(--sea-d)}
+.pair.gone{opacity:.35;pointer-events:none;border-color:#86efac;background:var(--ok-bg)}
+.pair.err{animation:shake .3s;border-color:#fca5a5;background:var(--bad-bg)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Lücke */
+.gap-sent{font-size:22px;font-weight:600;line-height:1.7;margin:8px 0 6px}
+.gap-sent .blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--sea);text-align:center;color:var(--sea);padding:0 4px}
+.sub{color:var(--muted);font-size:17px;margin-bottom:18px}
+
+/* Dialog */
+.dlg{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
+.bub{text-align:left;max-width:86%;padding:10px 13px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:18px;transition:background .2s}
+.bub.r{align-self:flex-end;background:#e8f4fd;border-color:#bfdcf3}
+.bub .who{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:2px}
+.bub .tr{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.bub.playing{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.dlg.hide-de .tr{display:none}
+.dlg.hide-en .en{filter:blur(6px)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ctrl .btn{width:auto;flex:1;min-width:130px}
+.toggle{display:flex;gap:8px;margin-bottom:12px}
+.toggle button{flex:1;padding:9px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--muted)}
+.toggle button.on{border-color:#84c5f4;background:#e8f4fd;color:var(--sea-d)}
+
+/* Ergebnis */
+.done-screen{text-align:center;padding:30px 0}
+.done-screen .big{font-size:80px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.done-screen h2{font-size:28px;color:var(--gold);margin:10px 0 20px}
+.res{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.res div{flex:1;max-width:150px;border:2px solid;border-radius:16px;overflow:hidden}
+.res small{display:block;color:#fff;font-weight:900;font-size:12px;padding:4px;text-transform:uppercase}
+.res b{display:block;font-size:22px;padding:10px 0;background:#fff}
+
+/* Spickzettel */
+.search{width:100%;padding:13px 14px;font-size:18px;border:2px solid var(--line);border-radius:14px;margin-bottom:12px;background:#fff}
+.pb-unit{margin-bottom:10px;border:2px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.pb-unit>summary{list-style:none;padding:14px 16px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.pb-unit>summary::-webkit-details-marker{display:none}
+.pb-unit>summary::after{content:"›";margin-left:auto;font-size:26px;color:var(--muted);transition:transform .2s}
+.pb-unit[open]>summary::after{transform:rotate(90deg)}
+.pb-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.pb-row .t{flex:1}
+.pb-row .t b{display:block;font-size:18px}
+.pb-row .t span{color:var(--muted);font-size:15px}
+.pb-row .spk{width:42px;height:42px;flex-basis:42px;font-size:19px;border-radius:12px}
+.tip{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.tip .e{font-size:26px}
+.tip b{display:block}
+.tip span{font-size:15px;color:#4b5563}
+
+/* Hören-Liste */
+.dl-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.dl-item .e{font-size:30px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#e8f4fd;border-radius:14px}
+.dl-item b{display:block;font-size:18px}
+.dl-item small{color:var(--muted);font-size:14px}
+.qcard .choice{font-size:17px;padding:12px 14px}
+
+/* Profil */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stats .card{margin:0;display:flex;align-items:center;gap:10px}
+.stats .card .e{font-size:28px}
+.stats .card b{display:block;font-size:22px}
+.stats .card small{color:var(--muted);font-size:13px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.set-row:first-of-type{border-top:0}
+.set-row label{font-weight:700}
+select,input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;max-width:60%}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{padding:8px 12px;font-size:15px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--sea);color:#fff}
+.goalbar{height:12px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin-top:6px}
+.goalbar>div{height:100%;background:var(--gold);border-radius:8px}
+.week{display:flex;justify-content:space-between;margin-top:8px}
+.week div{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.week div i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
+
+</style>
+</head>
+<body>
+<div id="app"><main id="view" class="view"></main></div>
+
+<nav class="tabs"><div class="inner">
+  <button class="tab on" data-v="home"><span class="ic">🏠</span>Lernen</button>
+  <button class="tab" data-v="book"><span class="ic">📖</span>Spickzettel</button>
+  <button class="tab" data-v="listen"><span class="ic">🎧</span>Hören</button>
+  <button class="tab" data-v="me"><span class="ic">👤</span>Profil</button>
+</div></nav>
+
+<section id="lesson" class="hidden">
+  <div class="lhead"><button class="close" aria-label="schließen">✕</button><div class="pbar"><div></div></div></div>
+  <div class="lbody"></div>
+  <div class="lfoot"></div>
+</section>
+
+<script>
+// ===== LERNINHALTE =====
+// Item: [englisch, deutsch, tipp(optional)]
+// Lektion mit "dialog" = Gesprächs-Lektion (Hören + Fragen + Wiederholung)
+
+const UNITS = [
+{ title: "Hallo & Höflichkeit", emoji: "👋", color: "#14b8a6", lessons: [
+  { t: "Begrüßen", items: [
+    ["Hello!", "Hallo!"],
+    ["Good morning!", "Guten Morgen!"],
+    ["Good evening!", "Guten Abend!"],
+    ["Goodbye!", "Auf Wiedersehen!"],
+    ["See you later!", "Bis später!"],
+    ["How are you?", "Wie geht es Ihnen?"],
+    ["I'm fine, thank you.", "Mir geht es gut, danke."],
+  ]},
+  { t: "Bitte & Danke", items: [
+    ["please", "bitte"],
+    ["Thank you!", "Danke!"],
+    ["Thank you very much!", "Vielen Dank!"],
+    ["You're welcome.", "Gern geschehen."],
+    ["Excuse me.", "Entschuldigung. (um etwas zu fragen)", "„Excuse me“ sagt man, um jemanden anzusprechen."],
+    ["Sorry!", "Entschuldigung! / Tut mir leid!", "„Sorry“ sagt man, wenn man etwas falsch gemacht hat oder nicht verstanden hat."],
+    ["No problem.", "Kein Problem."],
+    ["Here you are.", "Bitte schön. (beim Überreichen)"],
+  ]},
+  { t: "Ich verstehe nicht", items: [
+    ["I don't understand.", "Ich verstehe nicht."],
+    ["Could you speak more slowly, please?", "Könnten Sie bitte langsamer sprechen?", "Der wichtigste Satz der Reise! 😉"],
+    ["Can you repeat that, please?", "Können Sie das bitte wiederholen?"],
+    ["Do you speak German?", "Sprechen Sie Deutsch?"],
+    ["I speak a little English.", "Ich spreche ein bisschen Englisch."],
+    ["What does that mean?", "Was bedeutet das?"],
+    ["Can you write it down, please?", "Können Sie das bitte aufschreiben?"],
+  ]},
+  { t: "Ja, nein, vielleicht", items: [
+    ["yes", "ja"],
+    ["no", "nein"],
+    ["maybe", "vielleicht"],
+    ["Of course!", "Natürlich!"],
+    ["I don't know.", "Ich weiß es nicht."],
+    ["I think so.", "Ich glaube schon."],
+    ["Just a moment, please.", "Einen Moment, bitte."],
+  ]},
+  { t: "Gespräch", dialog: "gangway" },
+]},
+
+{ title: "Zahlen & Geld", emoji: "💵", color: "#f59e0b", lessons: [
+  { t: "Zahlen 1–10", items: [
+    ["one", "eins"], ["two", "zwei"], ["three", "drei"], ["four", "vier"], ["five", "fünf"],
+    ["six", "sechs"], ["seven", "sieben"], ["eight", "acht"], ["nine", "neun"], ["ten", "zehn"],
+  ]},
+  { t: "Größere Zahlen", items: [
+    ["twelve", "zwölf"],
+    ["fifteen", "fünfzehn", "Achtung: fifteen (15) klingt fast wie fifty (50)! Bei „-teen“ wird hinten betont."],
+    ["twenty", "zwanzig"],
+    ["twenty-five", "fünfundzwanzig", "Englisch sagt erst die Zehner, dann die Einer: twenty-five = 20 + 5."],
+    ["thirty", "dreißig"],
+    ["fifty", "fünfzig"],
+    ["a hundred", "hundert"],
+  ]},
+  { t: "Was kostet das?", items: [
+    ["How much is it?", "Wie viel kostet das?"],
+    ["How much is this?", "Was kostet das hier?"],
+    ["It's ten dollars.", "Es kostet zehn Dollar.", "In Singapur zahlt man mit Singapur-Dollar (SGD, S$)."],
+    ["That's too expensive.", "Das ist zu teuer."],
+    ["That's cheap!", "Das ist günstig!"],
+    ["price", "Preis"],
+    ["money", "Geld"],
+  ]},
+  { t: "Bezahlen", items: [
+    ["Can I pay by card?", "Kann ich mit Karte bezahlen?"],
+    ["cash", "Bargeld"],
+    ["credit card", "Kreditkarte"],
+    ["change", "Wechselgeld"],
+    ["receipt", "Quittung / Kassenbon"],
+    ["Where is an ATM?", "Wo ist ein Geldautomat?"],
+    ["Where can I change money?", "Wo kann ich Geld wechseln?"],
+  ]},
+  { t: "Gespräch", dialog: "market" },
+]},
+
+{ title: "Uhrzeit & Tage", emoji: "⏰", color: "#8b5cf6", lessons: [
+  { t: "Wie spät ist es?", items: [
+    ["What time is it?", "Wie spät ist es?"],
+    ["It's ten o'clock.", "Es ist zehn Uhr."],
+    ["It's half past nine.", "Es ist halb zehn. (9:30)", "Vorsicht: „half past nine“ = halb nach neun = 9:30. Englisch zählt von der Stunde davor!"],
+    ["It's quarter past two.", "Es ist Viertel nach zwei."],
+    ["It's quarter to six.", "Es ist Viertel vor sechs."],
+    ["minute", "Minute"],
+    ["hour", "Stunde"],
+  ]},
+  { t: "Vormittag & Abend", items: [
+    ["in the morning", "morgens / vormittags"],
+    ["in the afternoon", "nachmittags"],
+    ["in the evening", "abends"],
+    ["at night", "nachts"],
+    ["am", "vormittags (0–12 Uhr)", "Auf dem Schiff steht z. B. „8 am“ = 8 Uhr morgens."],
+    ["pm", "nachmittags / abends (12–24 Uhr)", "„5:30 pm“ = 17:30 Uhr. Einfach 12 dazurechnen!"],
+    ["at seven pm", "um 19 Uhr"],
+  ]},
+  { t: "Heute & morgen", items: [
+    ["today", "heute"],
+    ["tomorrow", "morgen"],
+    ["yesterday", "gestern"],
+    ["day", "Tag"],
+    ["week", "Woche"],
+    ["early", "früh"],
+    ["late", "spät"],
+    ["I'm late!", "Ich bin spät dran!"],
+  ]},
+  { t: "Öffnungszeiten & Abfahrt", items: [
+    ["What time does it open?", "Wann öffnet es?"],
+    ["When does it close?", "Wann schließt es?"],
+    ["It's open until ten pm.", "Es ist bis 22 Uhr geöffnet."],
+    ["What time do we have to be back?", "Wann müssen wir zurück sein?"],
+    ["All aboard time is five thirty pm.", "Alle müssen um 17:30 Uhr an Bord sein.", "„All aboard time“ = die Uhrzeit, zu der man spätestens wieder auf dem Schiff sein muss. Super wichtig!"],
+    ["How long does it take?", "Wie lange dauert es?"],
+  ]},
+  { t: "Gespräch", dialog: "time" },
+]},
+
+{ title: "An Bord", emoji: "🚢", color: "#0ea5e9", lessons: [
+  { t: "Auf dem Schiff", items: [
+    ["ship", "Schiff"],
+    ["cabin", "Kabine"],
+    ["deck", "Deck"],
+    ["cabin number", "Kabinennummer"],
+    ["cruise card", "Bordkarte (Kabinenschlüssel & Ausweis)"],
+    ["captain", "Kapitän"],
+    ["crew", "Besatzung / Crew"],
+    ["passenger", "Passagier"],
+  ]},
+  { t: "Wo ist …? (an Bord)", items: [
+    ["Where is my cabin?", "Wo ist meine Kabine?"],
+    ["Which deck is the pool on?", "Auf welchem Deck ist der Pool?"],
+    ["elevator", "Aufzug", "Briten sagen auch „lift“."],
+    ["stairs", "Treppe"],
+    ["Guest Services", "Gästeservice (Rezeption an Bord)"],
+    ["upstairs", "oben / nach oben"],
+    ["downstairs", "unten / nach unten"],
+  ]},
+  { t: "Sicherheit", items: [
+    ["safety drill", "Seenotrettungsübung", "Wird auch „muster drill“ genannt. Ist am ersten Tag Pflicht!"],
+    ["life jacket", "Rettungsweste"],
+    ["muster station", "Sammelstelle (für Notfälle)"],
+    ["emergency", "Notfall"],
+    ["announcement", "Durchsage"],
+    ["Please go to your muster station.", "Bitte gehen Sie zu Ihrer Sammelstelle."],
+    ["Please follow the crew.", "Bitte folgen Sie der Crew."],
+  ]},
+  { t: "Landgang", items: [
+    ["port", "Hafen"],
+    ["shore excursion", "Landausflug"],
+    ["sea day", "Seetag"],
+    ["tender boat", "Tenderboot (kleines Boot zum Ufer)"],
+    ["We are going ashore.", "Wir gehen an Land."],
+    ["Do I need my passport?", "Brauche ich meinen Reisepass?"],
+    ["Don't forget your cruise card.", "Vergessen Sie Ihre Bordkarte nicht."],
+  ]},
+  { t: "Durchsage", dialog: "captain" },
+]},
+
+{ title: "Restaurant: Bestellen", emoji: "🍽️", color: "#ef4444", lessons: [
+  { t: "Einen Tisch, bitte", items: [
+    ["A table for two, please.", "Einen Tisch für zwei, bitte."],
+    ["Is this table free?", "Ist dieser Tisch frei?"],
+    ["Do you have a reservation?", "Haben Sie reserviert?"],
+    ["No, we don't.", "Nein, haben wir nicht."],
+    ["waiter", "Kellner"],
+    ["waitress", "Kellnerin"],
+    ["menu", "Speisekarte"],
+    ["Can I see the menu, please?", "Kann ich bitte die Speisekarte sehen?"],
+  ]},
+  { t: "Getränke", items: [
+    ["water", "Wasser"],
+    ["still water", "stilles Wasser"],
+    ["sparkling water", "Sprudelwasser"],
+    ["a glass of white wine", "ein Glas Weißwein"],
+    ["red wine", "Rotwein"],
+    ["a beer", "ein Bier"],
+    ["coffee with milk", "Kaffee mit Milch"],
+    ["orange juice", "Orangensaft"],
+  ]},
+  { t: "Bestellen", items: [
+    ["Are you ready to order?", "Möchten Sie bestellen?"],
+    ["I'd like the fish, please.", "Ich hätte gern den Fisch, bitte.", "„I'd like …“ = „Ich hätte gern …“ – damit kann man alles bestellen!"],
+    ["We would like to order.", "Wir möchten bestellen."],
+    ["What do you recommend?", "Was empfehlen Sie?"],
+    ["starter", "Vorspeise"],
+    ["main course", "Hauptgericht"],
+    ["dessert", "Nachtisch"],
+    ["The same for me, please.", "Für mich das Gleiche, bitte."],
+  ]},
+  { t: "Buffet & Bar", items: [
+    ["breakfast", "Frühstück"],
+    ["lunch", "Mittagessen"],
+    ["dinner", "Abendessen"],
+    ["Is this included?", "Ist das inklusive?", "Auf Kreuzfahrten sind manche Getränke extra – lieber nachfragen!"],
+    ["Another one, please.", "Noch eins, bitte."],
+    ["Can I have some more, please?", "Kann ich bitte noch etwas mehr haben?"],
+    ["Cheers!", "Prost!"],
+  ]},
+  { t: "Gespräch", dialog: "order" },
+]},
+
+{ title: "Restaurant: Essen & Rechnung", emoji: "🍴", color: "#ec4899", lessons: [
+  { t: "Besteck & Tisch", items: [
+    ["cutlery", "Besteck"],
+    ["knife", "Messer"],
+    ["fork", "Gabel"],
+    ["spoon", "Löffel"],
+    ["chopsticks", "Stäbchen", "In Asien gibt es oft nur Stäbchen – nach „fork“ fragen ist ganz normal."],
+    ["napkin", "Serviette"],
+    ["plate", "Teller"],
+    ["glass", "Glas"],
+  ]},
+  { t: "Ich brauche …", items: [
+    ["Could I have a fork, please?", "Könnte ich bitte eine Gabel haben?"],
+    ["Could we have some napkins, please?", "Könnten wir bitte Servietten haben?"],
+    ["Can I have a new knife, please?", "Kann ich bitte ein neues Messer haben?"],
+    ["I dropped my spoon.", "Mir ist der Löffel runtergefallen."],
+    ["salt and pepper", "Salz und Pfeffer"],
+    ["Excuse me, can you help me?", "Entschuldigung, können Sie mir helfen?"],
+  ]},
+  { t: "Was für Fleisch?", items: [
+    ["What meat is this?", "Was für Fleisch ist das?"],
+    ["Is this chicken or pork?", "Ist das Hähnchen oder Schwein?"],
+    ["chicken", "Hähnchen"],
+    ["pork", "Schweinefleisch"],
+    ["beef", "Rindfleisch"],
+    ["fish", "Fisch"],
+    ["seafood", "Meeresfrüchte"],
+    ["prawns", "Garnelen"],
+  ]},
+  { t: "Geschmack & Beilagen", items: [
+    ["rice", "Reis"],
+    ["noodles", "Nudeln"],
+    ["vegetables", "Gemüse"],
+    ["What is in it?", "Was ist da drin?"],
+    ["Is it spicy?", "Ist es scharf?"],
+    ["Not too spicy, please.", "Nicht zu scharf, bitte.", "In Singapur ist „spicy“ oft SEHR scharf 🌶️"],
+    ["sweet", "süß"],
+    ["It's delicious!", "Es ist köstlich!"],
+  ]},
+  { t: "Die Rechnung", items: [
+    ["The bill, please.", "Die Rechnung, bitte.", "Amerikaner sagen „the check“."],
+    ["Can we have the bill, please?", "Können wir bitte die Rechnung haben?"],
+    ["Can we pay separately?", "Können wir getrennt zahlen?"],
+    ["Together, please.", "Zusammen, bitte."],
+    ["Is service included?", "Ist der Service inklusive?", "In Singapur stehen oft schon 10 % Service auf der Rechnung. Trinkgeld ist dort kein Muss."],
+    ["tip", "Trinkgeld"],
+    ["Keep the change.", "Stimmt so. (Rest behalten)"],
+    ["Everything was great, thank you!", "Alles war super, danke!"],
+  ]},
+  { t: "Gespräch", dialog: "food" },
+]},
+
+{ title: "Nach dem Weg fragen", emoji: "🧭", color: "#22c55e", lessons: [
+  { t: "Wo ist …?", items: [
+    ["Where is the toilet, please?", "Wo ist bitte die Toilette?"],
+    ["Where is the station?", "Wo ist der Bahnhof?"],
+    ["Where is the nearest MRT station?", "Wo ist die nächste MRT-Station?", "MRT = die U-Bahn in Singapur."],
+    ["How do I get to the port?", "Wie komme ich zum Hafen?"],
+    ["Is it far?", "Ist es weit?"],
+    ["Is it near here?", "Ist es hier in der Nähe?"],
+    ["I'm looking for this place.", "Ich suche diesen Ort.", "Tipp: Dabei einfach das Foto oder die Adresse auf dem Handy zeigen."],
+  ]},
+  { t: "Links, rechts, geradeaus", items: [
+    ["left", "links"],
+    ["right", "rechts"],
+    ["straight ahead", "geradeaus"],
+    ["Turn left.", "Biegen Sie links ab."],
+    ["Turn right.", "Biegen Sie rechts ab."],
+    ["Go straight ahead.", "Gehen Sie geradeaus."],
+    ["Go back.", "Gehen Sie zurück."],
+    ["at the traffic lights", "an der Ampel"],
+  ]},
+  { t: "Wo genau?", items: [
+    ["on the corner", "an der Ecke"],
+    ["next to", "neben"],
+    ["opposite", "gegenüber"],
+    ["behind", "hinter"],
+    ["in front of", "vor"],
+    ["It's next to the bank.", "Es ist neben der Bank."],
+    ["It's on the left.", "Es ist auf der linken Seite."],
+    ["It's about ten minutes on foot.", "Es sind etwa zehn Minuten zu Fuß."],
+  ]},
+  { t: "Karte, Bus & Taxi", items: [
+    ["map", "Karte / Stadtplan"],
+    ["Can you show me on the map?", "Können Sie es mir auf der Karte zeigen?"],
+    ["Can I walk there?", "Kann ich dorthin laufen?"],
+    ["bus stop", "Bushaltestelle"],
+    ["Which bus goes to the port?", "Welcher Bus fährt zum Hafen?"],
+    ["Take me to the cruise terminal, please.", "Bringen Sie mich bitte zum Kreuzfahrtterminal."],
+    ["I'm lost.", "Ich habe mich verlaufen."],
+  ]},
+  { t: "Gespräch", dialog: "directions" },
+]},
+
+{ title: "Unterwegs & Ausflüge", emoji: "🌴", color: "#84cc16", lessons: [
+  { t: "Taxi & Tickets", items: [
+    ["taxi", "Taxi"],
+    ["One ticket, please.", "Ein Ticket, bitte."],
+    ["Two tickets, please.", "Zwei Tickets, bitte."],
+    ["How much is a ticket?", "Wie viel kostet ein Ticket?"],
+    ["Can you call a taxi for me?", "Können Sie mir ein Taxi rufen?"],
+    ["How much is it to the city centre?", "Was kostet es bis ins Stadtzentrum?"],
+    ["Please stop here.", "Bitte halten Sie hier."],
+  ]},
+  { t: "Sehenswürdigkeiten", items: [
+    ["museum", "Museum"],
+    ["garden", "Garten"],
+    ["temple", "Tempel"],
+    ["market", "Markt"],
+    ["entrance", "Eingang"],
+    ["exit", "Ausgang"],
+    ["Where does the tour start?", "Wo beginnt die Tour?"],
+    ["Is there a tour in German?", "Gibt es eine Führung auf Deutsch?"],
+  ]},
+  { t: "Fotos & Wetter", items: [
+    ["Can I take a photo?", "Darf ich ein Foto machen?"],
+    ["Could you take a photo of us, please?", "Könnten Sie bitte ein Foto von uns machen?"],
+    ["It's very hot today.", "Es ist heute sehr heiß."],
+    ["It's raining.", "Es regnet."],
+    ["umbrella", "Regenschirm"],
+    ["sunscreen", "Sonnencreme"],
+    ["I need some water.", "Ich brauche etwas Wasser."],
+  ]},
+  { t: "Essen in Singapur", items: [
+    ["hawker centre", "Hawker Centre (Halle mit Essensständen)", "Günstig, lecker und typisch Singapur! An den Ständen bestellt und bezahlt man direkt."],
+    ["Is this seat taken?", "Ist dieser Platz besetzt?"],
+    ["To take away, please.", "Zum Mitnehmen, bitte."],
+    ["To eat here, please.", "Zum Hieressen, bitte."],
+    ["queue", "Warteschlange", "Eine lange Schlange am Stand heißt meistens: Hier ist es besonders lecker!"],
+    ["Where is the end of the queue?", "Wo ist das Ende der Schlange?"],
+    ["air-conditioned", "klimatisiert"],
+  ]},
+  { t: "Gespräch", dialog: "tour" },
+]},
+
+{ title: "Shopping & Apotheke", emoji: "🛍️", color: "#f97316", lessons: [
+  { t: "Im Laden", items: [
+    ["shop", "Laden / Geschäft"],
+    ["Can I help you?", "Kann ich Ihnen helfen?"],
+    ["I'm just looking, thank you.", "Ich schaue nur, danke."],
+    ["souvenir", "Andenken / Souvenir"],
+    ["open", "geöffnet"],
+    ["closed", "geschlossen"],
+    ["I'll take it.", "Ich nehme es."],
+    ["Do you have a bag?", "Haben Sie eine Tüte?"],
+  ]},
+  { t: "Kleidung & Größe", items: [
+    ["size", "Größe"],
+    ["small", "klein"],
+    ["medium", "mittel"],
+    ["large", "groß"],
+    ["colour", "Farbe"],
+    ["Can I try it on?", "Kann ich es anprobieren?"],
+    ["Do you have this in a bigger size?", "Haben Sie das eine Nummer größer?"],
+    ["Do you have this in a smaller size?", "Haben Sie das eine Nummer kleiner?"],
+  ]},
+  { t: "Apotheke", items: [
+    ["pharmacy", "Apotheke"],
+    ["I have a headache.", "Ich habe Kopfschmerzen."],
+    ["I feel seasick.", "Ich bin seekrank."],
+    ["I have a sunburn.", "Ich habe einen Sonnenbrand."],
+    ["plaster", "Pflaster", "Amerikaner sagen „band-aid“."],
+    ["mosquito spray", "Mückenspray"],
+    ["How often should I take it?", "Wie oft soll ich es nehmen?"],
+  ]},
+  { t: "Dieses hier, bitte", items: [
+    ["this one", "dieses hier"],
+    ["that one", "das da"],
+    ["I'd like this one.", "Ich möchte dieses hier."],
+    ["Do you have something cheaper?", "Haben Sie etwas Günstigeres?"],
+    ["Can you give me a discount?", "Können Sie mir einen Rabatt geben?", "Auf Märkten ist Handeln oft okay, in normalen Läden eher nicht."],
+    ["It's a present.", "Es ist ein Geschenk."],
+    ["Can you wrap it, please?", "Können Sie es bitte einpacken?"],
+  ]},
+  { t: "Gespräch", dialog: "pharmacy" },
+]},
+
+{ title: "Smalltalk & Notfall", emoji: "💬", color: "#6366f1", lessons: [
+  { t: "Kennenlernen", items: [
+    ["What's your name?", "Wie heißen Sie?"],
+    ["My name is Anna.", "Ich heiße Anna.", "Hier später einfach den eigenen Namen einsetzen 😊"],
+    ["Nice to meet you.", "Schön, Sie kennenzulernen."],
+    ["Where are you from?", "Woher kommen Sie?"],
+    ["I'm from Germany.", "Ich komme aus Deutschland."],
+    ["Is this your first cruise?", "Ist das Ihre erste Kreuzfahrt?"],
+    ["Yes, it's my first cruise.", "Ja, es ist meine erste Kreuzfahrt."],
+  ]},
+  { t: "Plaudern", items: [
+    ["Do you like the ship?", "Gefällt Ihnen das Schiff?"],
+    ["It's beautiful!", "Es ist wunderschön!"],
+    ["Where are you going today?", "Wohin gehen Sie heute?"],
+    ["Have a nice day!", "Einen schönen Tag!"],
+    ["You too!", "Ihnen auch!"],
+    ["See you at dinner!", "Wir sehen uns beim Abendessen!"],
+    ["It was nice talking to you.", "Es war schön, mit Ihnen zu reden."],
+  ]},
+  { t: "Hilfe!", items: [
+    ["Help!", "Hilfe!"],
+    ["Can you help me, please?", "Können Sie mir bitte helfen?"],
+    ["I need a doctor.", "Ich brauche einen Arzt."],
+    ["Where is the hospital?", "Wo ist das Krankenhaus?"],
+    ["police", "Polizei"],
+    ["I lost my bag.", "Ich habe meine Tasche verloren."],
+    ["My bag was stolen.", "Meine Tasche wurde gestohlen."],
+  ]},
+  { t: "Notfall auf Reisen", items: [
+    ["It's an emergency.", "Es ist ein Notfall."],
+    ["I missed my ship.", "Ich habe mein Schiff verpasst."],
+    ["I need to get to the port quickly.", "Ich muss schnell zum Hafen."],
+    ["Please call this number.", "Bitte rufen Sie diese Nummer an."],
+    ["My phone doesn't work.", "Mein Handy funktioniert nicht."],
+    ["Where is the German embassy?", "Wo ist die deutsche Botschaft?"],
+  ]},
+  { t: "Gespräch", dialog: "smalltalk" },
+]},
+{ title: "Unsere Häfen & Singapur", emoji: "🗺️", color: "#0891b2", lessons: [
+  { t: "Malaysia", items: [
+    ["ringgit", "Ringgit (Geld in Malaysia)", "Auf Preisschildern steht „RM“, z. B. RM 20."],
+    ["beach", "Strand"],
+    ["Can we walk to the beach?", "Können wir zum Strand laufen?"],
+    ["cable car", "Seilbahn", "Auf Langkawi gibt es eine bekannte Seilbahn auf den Berg."],
+    ["Where can I see the street art?", "Wo kann man die Straßenkunst sehen?", "In Penang (George Town) gibt es viele bekannte Wandbilder."],
+    ["How far is it to Kuala Lumpur?", "Wie weit ist es bis Kuala Lumpur?", "Von Port Klang fährt man ungefähr eine Stunde nach Kuala Lumpur."],
+    ["the city centre", "die Innenstadt"],
+  ]},
+  { t: "Shuttle & Ausflug", items: [
+    ["shuttle bus", "Shuttlebus"],
+    ["pier", "Pier / Anleger"],
+    ["Where does the shuttle bus leave from?", "Wo fährt der Shuttlebus ab?"],
+    ["What time is the last shuttle back?", "Wann fährt der letzte Shuttle zurück?"],
+    ["How long is the drive?", "Wie lange dauert die Fahrt?", "Von Phu My nach Ho-Chi-Minh-Stadt und von Laem Chabang nach Bangkok fährt man jeweils ungefähr 2 Stunden."],
+    ["Is it far from the port?", "Ist es weit vom Hafen?"],
+    ["We must be back on the ship by six.", "Wir müssen bis sechs Uhr zurück am Schiff sein."],
+  ]},
+  { t: "Vietnam & Thailand", items: [
+    ["dong", "Dong (Geld in Vietnam)"],
+    ["baht", "Baht (Geld in Thailand)"],
+    ["Do you take US dollars?", "Nehmen Sie US-Dollar?", "In Touristen-Läden geht das oft – einfach vorher fragen."],
+    ["boat trip", "Bootsfahrt"],
+    ["Do I need to cover my shoulders?", "Muss ich meine Schultern bedecken?", "In Thailands Tempeln (z. B. Königspalast in Bangkok) müssen Schultern und Knie bedeckt sein. Ein dünnes Tuch einpacken!"],
+    ["Please take off your shoes.", "Bitte ziehen Sie die Schuhe aus."],
+    ["Can I go in like this?", "Kann ich so reingehen?"],
+  ]},
+  { t: "Hotel in Singapur", items: [
+    ["I have a reservation.", "Ich habe eine Reservierung."],
+    ["room key", "Zimmerschlüssel"],
+    ["floor", "Etage / Stockwerk"],
+    ["luggage", "Gepäck"],
+    ["Is breakfast included?", "Ist Frühstück inklusive?"],
+    ["What time is check-out?", "Wann ist der Check-out?"],
+    ["Can we leave our luggage here?", "Können wir unser Gepäck hier lassen?"],
+    ["The air conditioning doesn't work.", "Die Klimaanlage funktioniert nicht."],
+  ]},
+  { t: "Gespräch", dialog: "hotel" },
+]},
+];
+
+// ===== DIALOGE & DURCHSAGEN =====
+// lines: [Sprecher (0/1), englisch, deutsch] – qs: [Frage, [richtig, falsch, falsch]]
+const DIALOGS = {
+  gangway: { title: "An der Gangway", icon: "👋", who: ["Crew", "Du"], lines: [
+    [0, "Good morning! How are you today?", "Guten Morgen! Wie geht es Ihnen heute?"],
+    [1, "Good morning! I'm fine, thank you. Sorry, I speak a little English.", "Guten Morgen! Mir geht's gut, danke. Entschuldigung, ich spreche ein bisschen Englisch."],
+    [0, "No problem! Can I see your cruise card, please?", "Kein Problem! Kann ich bitte Ihre Bordkarte sehen?"],
+    [1, "Sorry, can you repeat that, please?", "Entschuldigung, können Sie das bitte wiederholen?"],
+    [0, "Your cruise card, please.", "Ihre Bordkarte, bitte."],
+    [1, "Ah, yes. Here you are.", "Ah, ja. Bitte schön."],
+    [0, "Thank you very much. Have a nice day!", "Vielen Dank. Einen schönen Tag!"],
+    [1, "Thank you, you too!", "Danke, Ihnen auch!"],
+  ], qs: [
+    ["Was möchte die Crew sehen?", ["Die Bordkarte", "Den Reisepass", "Das Ticket fürs Restaurant"]],
+    ["Was sagt sie, als sie etwas nicht versteht?", ["Can you repeat that, please?", "Here you are.", "Have a nice day!"]],
+  ]},
+  market: { title: "Auf dem Markt", icon: "🧺", who: ["Verkäufer", "Du"], lines: [
+    [0, "Hello! Can I help you?", "Hallo! Kann ich Ihnen helfen?"],
+    [1, "Hello! How much is this?", "Hallo! Was kostet das hier?"],
+    [0, "It's twenty-five dollars.", "Es kostet fünfundzwanzig Dollar."],
+    [1, "Twenty-five? Hmm, that's too expensive.", "Fünfundzwanzig? Hm, das ist zu teuer."],
+    [0, "OK, for you twenty dollars.", "Okay, für Sie zwanzig Dollar."],
+    [1, "Can I pay by card?", "Kann ich mit Karte bezahlen?"],
+    [0, "Sorry, cash only.", "Tut mir leid, nur Bargeld."],
+    [1, "No problem. Here you are.", "Kein Problem. Bitte schön."],
+    [0, "Thank you! Here is your change.", "Danke! Hier ist Ihr Wechselgeld."],
+  ], qs: [
+    ["Was kostet es am Anfang?", ["25 Dollar", "20 Dollar", "50 Dollar"]],
+    ["Wie bezahlt sie am Ende?", ["Bar", "Mit Karte", "Gar nicht"]],
+  ]},
+  time: { title: "Am Gästeservice", icon: "⏰", who: ["Du", "Crew"], lines: [
+    [0, "Excuse me, what time is it?", "Entschuldigung, wie spät ist es?"],
+    [1, "It's quarter past three.", "Es ist Viertel nach drei."],
+    [0, "Thank you. What time do we have to be back on the ship?", "Danke. Wann müssen wir zurück auf dem Schiff sein?"],
+    [1, "All aboard time is five thirty pm. Please don't be late!", "Alle an Bord um 17:30 Uhr. Bitte nicht zu spät kommen!"],
+    [0, "Five thirty. OK. And what time does the restaurant open?", "Halb sechs. Okay. Und wann öffnet das Restaurant?"],
+    [1, "The restaurant opens at six thirty in the evening.", "Das Restaurant öffnet um halb sieben abends."],
+    [0, "Great, thank you!", "Super, danke!"],
+  ], qs: [
+    ["Wie spät ist es?", ["15:15 Uhr", "14:45 Uhr", "15:30 Uhr"]],
+    ["Wann muss sie wieder an Bord sein?", ["17:30 Uhr", "15:30 Uhr", "18:30 Uhr"]],
+    ["Wann öffnet das Restaurant?", ["18:30 Uhr", "17:30 Uhr", "16:30 Uhr"]],
+  ]},
+  captain: { title: "Durchsage vom Kapitän", icon: "📢", who: ["Kapitän"], lines: [
+    [0, "Good morning, ladies and gentlemen. This is your captain speaking.", "Guten Morgen, meine Damen und Herren. Hier spricht Ihr Kapitän."],
+    [0, "We will arrive in Penang at eight o'clock this morning.", "Wir kommen heute Morgen um acht Uhr in Penang an."],
+    [0, "The weather is sunny and hot, about thirty-two degrees.", "Das Wetter ist sonnig und heiß, etwa zweiunddreißig Grad."],
+    [0, "Please take your cruise card and your passport when you go ashore.", "Bitte nehmen Sie Ihre Bordkarte und Ihren Reisepass mit, wenn Sie an Land gehen."],
+    [0, "All aboard time is nine thirty pm.", "Alle müssen um 21:30 Uhr wieder an Bord sein."],
+    [0, "Have a wonderful day!", "Haben Sie einen wunderschönen Tag!"],
+  ], qs: [
+    ["Wo und wann kommt das Schiff an?", ["In Penang um 8 Uhr", "In Singapur um 8 Uhr", "In Penang um 18 Uhr"]],
+    ["Was soll man an Land mitnehmen?", ["Bordkarte und Reisepass", "Die Rettungsweste", "Nur Bargeld"]],
+    ["Wann muss man wieder an Bord sein?", ["Um 21:30 Uhr", "Um 17:30 Uhr", "Um 22:00 Uhr"]],
+  ]},
+  order: { title: "Im Restaurant", icon: "🍽️", who: ["Kellner", "Du"], lines: [
+    [0, "Good evening! Do you have a reservation?", "Guten Abend! Haben Sie reserviert?"],
+    [1, "No, we don't. A table for two, please.", "Nein, haben wir nicht. Einen Tisch für zwei, bitte."],
+    [0, "Of course. Please follow me. Here is the menu.", "Natürlich. Bitte folgen Sie mir. Hier ist die Speisekarte."],
+    [0, "Would you like something to drink?", "Möchten Sie etwas trinken?"],
+    [1, "Yes, a glass of white wine and a sparkling water, please.", "Ja, ein Glas Weißwein und ein Sprudelwasser, bitte."],
+    [0, "Are you ready to order?", "Möchten Sie bestellen?"],
+    [1, "What do you recommend?", "Was empfehlen Sie?"],
+    [0, "The fish is very good today.", "Der Fisch ist heute sehr gut."],
+    [1, "Then I'd like the fish, please.", "Dann hätte ich gern den Fisch, bitte."],
+  ], qs: [
+    ["Hat sie einen Tisch reserviert?", ["Nein", "Ja, für zwei", "Ja, für vier"]],
+    ["Was trinkt sie?", ["Weißwein und Sprudelwasser", "Bier und Kaffee", "Rotwein und stilles Wasser"]],
+    ["Was empfiehlt der Kellner?", ["Den Fisch", "Das Hähnchen", "Den Nachtisch"]],
+  ]},
+  food: { title: "Beim Essen", icon: "🍴", who: ["Du", "Kellnerin"], lines: [
+    [0, "Excuse me! Could I have a fork, please?", "Entschuldigung! Könnte ich bitte eine Gabel haben?"],
+    [1, "Of course. Here you are.", "Natürlich. Bitte schön."],
+    [0, "Thank you. What meat is this? Is it chicken or pork?", "Danke. Was für Fleisch ist das? Ist es Hähnchen oder Schwein?"],
+    [1, "It's chicken. Chicken rice is very famous in Singapore.", "Es ist Hähnchen. Chicken Rice ist in Singapur sehr berühmt."],
+    [0, "Is it spicy?", "Ist es scharf?"],
+    [1, "No, but the red sauce is very spicy!", "Nein, aber die rote Soße ist sehr scharf!"],
+    [0, "It's delicious! Can we have the bill, please?", "Es ist köstlich! Können wir bitte die Rechnung haben?"],
+    [1, "Sure. Together or separately?", "Gern. Zusammen oder getrennt?"],
+    [0, "Together, please. Is service included?", "Zusammen, bitte. Ist der Service inklusive?"],
+    [1, "Yes, service is included.", "Ja, der Service ist inklusive."],
+  ], qs: [
+    ["Was für Fleisch ist es?", ["Hähnchen", "Schwein", "Rind"]],
+    ["Was ist sehr scharf?", ["Die rote Soße", "Der Reis", "Das Hähnchen"]],
+    ["Wie zahlen sie?", ["Zusammen", "Getrennt", "Mit Bordkarte"]],
+  ]},
+  directions: { title: "Nach dem Weg fragen", icon: "🧭", who: ["Du", "Passant"], lines: [
+    [0, "Excuse me, how do I get to the MRT station?", "Entschuldigung, wie komme ich zur MRT-Station?"],
+    [1, "Go straight ahead and turn left at the traffic lights.", "Gehen Sie geradeaus und biegen Sie an der Ampel links ab."],
+    [0, "Sorry, could you speak more slowly, please?", "Entschuldigung, könnten Sie bitte langsamer sprechen?"],
+    [1, "Sure. Straight ahead. Then left at the traffic lights.", "Klar. Geradeaus. Dann an der Ampel links."],
+    [0, "Is it far?", "Ist es weit?"],
+    [1, "No, it's about five minutes on foot. It's next to the bank.", "Nein, etwa fünf Minuten zu Fuß. Es ist neben der Bank."],
+    [0, "Thank you very much!", "Vielen Dank!"],
+    [1, "You're welcome!", "Gern geschehen!"],
+  ], qs: [
+    ["Wo muss sie abbiegen?", ["An der Ampel links", "An der Ecke rechts", "Gar nicht"]],
+    ["Wie weit ist es?", ["Etwa 5 Minuten zu Fuß", "Etwa 15 Minuten zu Fuß", "Man muss den Bus nehmen"]],
+    ["Wo ist die Station?", ["Neben der Bank", "Gegenüber vom Hafen", "Hinter dem Markt"]],
+  ]},
+  tour: { title: "Ausflug buchen", icon: "🌴", who: ["Du", "Tour-Schalter"], lines: [
+    [0, "Hello! Two tickets for the city tour, please.", "Hallo! Zwei Tickets für die Stadtrundfahrt, bitte."],
+    [1, "Sure. That's sixty dollars.", "Gern. Das macht sechzig Dollar."],
+    [0, "What time does the tour start?", "Wann beginnt die Tour?"],
+    [1, "It starts at ten o'clock, at the main entrance.", "Sie beginnt um zehn Uhr am Haupteingang."],
+    [0, "How long does it take?", "Wie lange dauert sie?"],
+    [1, "About three hours. Don't forget sunscreen and water. It's very hot today!", "Etwa drei Stunden. Vergessen Sie Sonnencreme und Wasser nicht. Es ist heute sehr heiß!"],
+    [0, "Can I take photos on the tour?", "Darf ich auf der Tour Fotos machen?"],
+    [1, "Of course!", "Natürlich!"],
+  ], qs: [
+    ["Wie viele Tickets kauft sie?", ["Zwei", "Eins", "Drei"]],
+    ["Wann und wo beginnt die Tour?", ["10 Uhr am Haupteingang", "3 Uhr am Hafen", "10 Uhr am Ausgang"]],
+    ["Wie lange dauert die Tour?", ["Etwa drei Stunden", "Etwa eine Stunde", "Den ganzen Tag"]],
+  ]},
+  pharmacy: { title: "In der Apotheke", icon: "💊", who: ["Apothekerin", "Du"], lines: [
+    [0, "Hello, can I help you?", "Hallo, kann ich Ihnen helfen?"],
+    [1, "Yes, please. I feel seasick.", "Ja, bitte. Ich bin seekrank."],
+    [0, "Oh, I'm sorry. These tablets are very good.", "Oh, das tut mir leid. Diese Tabletten sind sehr gut."],
+    [1, "How often should I take them?", "Wie oft soll ich sie nehmen?"],
+    [0, "One tablet, two times a day.", "Eine Tablette, zweimal am Tag."],
+    [1, "Thank you. And do you have mosquito spray?", "Danke. Und haben Sie Mückenspray?"],
+    [0, "Yes, here you are. That's eighteen dollars together.", "Ja, bitte schön. Das macht zusammen achtzehn Dollar."],
+    [1, "Can I pay by card?", "Kann ich mit Karte bezahlen?"],
+    [0, "Of course.", "Natürlich."],
+  ], qs: [
+    ["Was ist ihr Problem?", ["Sie ist seekrank", "Sie hat Kopfschmerzen", "Sie hat einen Sonnenbrand"]],
+    ["Wie oft soll sie die Tabletten nehmen?", ["Zweimal am Tag", "Einmal am Tag", "Dreimal am Tag"]],
+    ["Was kauft sie noch?", ["Mückenspray", "Sonnencreme", "Pflaster"]],
+  ]},
+  smalltalk: { title: "Smalltalk an Deck", icon: "💬", who: ["Du", "Mitreisender"], lines: [
+    [0, "Hello! Is this seat free?", "Hallo! Ist dieser Platz frei?"],
+    [1, "Yes, of course. Where are you from?", "Ja, natürlich. Woher kommen Sie?"],
+    [0, "I'm from Germany. And you?", "Ich komme aus Deutschland. Und Sie?"],
+    [1, "I'm from Australia. Is this your first cruise?", "Ich komme aus Australien. Ist das Ihre erste Kreuzfahrt?"],
+    [0, "Yes, it's my first cruise. And you?", "Ja, es ist meine erste Kreuzfahrt. Und Ihre?"],
+    [1, "No, it's my third. Do you like the ship?", "Nein, meine dritte. Gefällt Ihnen das Schiff?"],
+    [0, "Yes, it's beautiful! Where are you going today?", "Ja, es ist wunderschön! Wohin gehen Sie heute?"],
+    [1, "We're going to the botanic gardens. Have a nice day!", "Wir gehen in den Botanischen Garten. Einen schönen Tag!"],
+    [0, "You too! See you at dinner!", "Ihnen auch! Wir sehen uns beim Abendessen!"],
+  ], qs: [
+    ["Woher kommt der Mann?", ["Aus Australien", "Aus Amerika", "Aus England"]],
+    ["Die wievielte Kreuzfahrt ist es für ihn?", ["Die dritte", "Die erste", "Die zweite"]],
+    ["Wohin geht er heute?", ["In den Botanischen Garten", "Ins Museum", "Auf den Markt"]],
+  ]},
+  hotel: { title: "Im Hotel in Singapur", icon: "🏨", who: ["Rezeption", "Du"], lines: [
+    [0, "Good afternoon! Welcome to the hotel. How can I help you?", "Guten Tag! Willkommen im Hotel. Wie kann ich Ihnen helfen?"],
+    [1, "Hello! I have a reservation for two nights.", "Hallo! Ich habe eine Reservierung für zwei Nächte."],
+    [0, "Yes, a double room for two nights. Can I see your passport, please?", "Ja, ein Doppelzimmer für zwei Nächte. Kann ich bitte Ihren Reisepass sehen?"],
+    [1, "Here you are. Is breakfast included?", "Bitte schön. Ist Frühstück inklusive?"],
+    [0, "Yes, breakfast is from seven to ten in the morning, on the second floor.", "Ja, Frühstück gibt es von sieben bis zehn Uhr morgens, in der zweiten Etage."],
+    [1, "Great. What time is check-out?", "Super. Wann ist der Check-out?"],
+    [0, "Check-out is at twelve o'clock. Here is your room key. Your room is on the fifth floor.", "Check-out ist um zwölf Uhr. Hier ist Ihr Zimmerschlüssel. Ihr Zimmer ist in der fünften Etage."],
+    [1, "Thank you! Can we leave our luggage here on the last day?", "Danke! Können wir am letzten Tag unser Gepäck hier lassen?"],
+    [0, "Of course, no problem.", "Natürlich, kein Problem."],
+  ], qs: [
+    ["Für wie viele Nächte ist die Reservierung?", ["Zwei Nächte", "Drei Nächte", "Eine Nacht"]],
+    ["Wann gibt es Frühstück?", ["Von 7 bis 10 Uhr", "Von 6 bis 9 Uhr", "Von 8 bis 11 Uhr"]],
+    ["In welcher Etage ist das Zimmer?", ["In der fünften", "In der zweiten", "In der zwölften"]],
+  ]},
+  shuttle: { title: "Durchsage: Shuttle in Vietnam", icon: "🚌", extra: true, who: ["Durchsage"], lines: [
+    [0, "Good morning, ladies and gentlemen. Welcome to Phu My in Vietnam.", "Guten Morgen, meine Damen und Herren. Willkommen in Phu My in Vietnam."],
+    [0, "The drive to Ho Chi Minh City takes about two hours.", "Die Fahrt nach Ho-Chi-Minh-Stadt dauert etwa zwei Stunden."],
+    [0, "The shuttle buses leave from the pier every thirty minutes.", "Die Shuttlebusse fahren alle dreißig Minuten vom Pier ab."],
+    [0, "The last shuttle back to the ship leaves the city at four pm.", "Der letzte Shuttle zurück zum Schiff fährt um 16 Uhr in der Stadt ab."],
+    [0, "All aboard time is six thirty pm.", "Alle müssen um 18:30 Uhr wieder an Bord sein."],
+  ], qs: [
+    ["Wie lange dauert die Fahrt in die Stadt?", ["Etwa zwei Stunden", "Etwa 30 Minuten", "Etwa vier Stunden"]],
+    ["Wie oft fahren die Shuttlebusse?", ["Alle 30 Minuten", "Jede Stunde", "Nur einmal"]],
+    ["Wann fährt der letzte Shuttle zurück?", ["Um 16 Uhr", "Um 18:30 Uhr", "Um 14 Uhr"]],
+  ]},
+  // Extra-Durchsagen (nur im Hören-Tab)
+  drill: { title: "Durchsage: Sicherheitsübung", icon: "🦺", extra: true, who: ["Durchsage"], lines: [
+    [0, "Ladies and gentlemen, may I have your attention, please.", "Meine Damen und Herren, darf ich um Ihre Aufmerksamkeit bitten."],
+    [0, "The safety drill will start at four pm.", "Die Seenotrettungsübung beginnt um 16 Uhr."],
+    [0, "When you hear the signal, please go to your muster station.", "Wenn Sie das Signal hören, gehen Sie bitte zu Ihrer Sammelstelle."],
+    [0, "Your muster station is on your cruise card.", "Ihre Sammelstelle steht auf Ihrer Bordkarte."],
+    [0, "Please do not use the elevators. Thank you.", "Bitte benutzen Sie nicht die Aufzüge. Danke."],
+  ], qs: [
+    ["Wann beginnt die Übung?", ["Um 16 Uhr", "Um 14 Uhr", "Um 18 Uhr"]],
+    ["Wo steht die Sammelstelle?", ["Auf der Bordkarte", "An der Kabinentür", "An der Rezeption"]],
+    ["Was soll man nicht benutzen?", ["Die Aufzüge", "Die Treppen", "Die Rettungsweste"]],
+  ]},
+  tender: { title: "Durchsage: Tenderboote", icon: "🛥️", extra: true, who: ["Durchsage"], lines: [
+    [0, "Good morning, ladies and gentlemen.", "Guten Morgen, meine Damen und Herren."],
+    [0, "Today we are using tender boats to go ashore.", "Heute bringen wir Sie mit Tenderbooten an Land."],
+    [0, "Please collect your tender ticket in the theatre on deck five.", "Bitte holen Sie Ihr Tenderticket im Theater auf Deck fünf ab."],
+    [0, "The last tender boat back to the ship leaves at five pm.", "Das letzte Tenderboot zurück zum Schiff fährt um 17 Uhr."],
+  ], qs: [
+    ["Wie kommt man heute an Land?", ["Mit kleinen Tenderbooten", "Über die Gangway", "Mit dem Bus"]],
+    ["Wo bekommt man das Ticket?", ["Im Theater auf Deck 5", "An der Rezeption auf Deck 3", "Am Pool"]],
+    ["Wann fährt das letzte Boot zurück?", ["Um 17 Uhr", "Um 15 Uhr", "Um 19 Uhr"]],
+  ]},
+  delay: { title: "Durchsage: Verspätung", icon: "🌬️", extra: true, who: ["Kapitän"], lines: [
+    [0, "Ladies and gentlemen, this is your captain speaking.", "Meine Damen und Herren, hier spricht Ihr Kapitän."],
+    [0, "Because of strong wind, we will arrive one hour late.", "Wegen starkem Wind kommen wir eine Stunde später an."],
+    [0, "The new arrival time is nine am.", "Die neue Ankunftszeit ist 9 Uhr morgens."],
+    [0, "The new all aboard time is six thirty pm.", "Die neue Zeit, um wieder an Bord zu sein, ist 18:30 Uhr."],
+    [0, "We are sorry for the delay.", "Wir entschuldigen uns für die Verspätung."],
+  ], qs: [
+    ["Warum gibt es eine Verspätung?", ["Wegen starkem Wind", "Wegen Regen", "Wegen eines Notfalls"]],
+    ["Wann kommt das Schiff jetzt an?", ["Um 9 Uhr", "Um 8 Uhr", "Um 10 Uhr"]],
+    ["Wann muss man jetzt wieder an Bord sein?", ["Um 18:30 Uhr", "Um 17:30 Uhr", "Um 19:30 Uhr"]],
+  ]},
+};
+
+// ===== SINGAPUR-TIPPS =====
+const TIPS = [
+  ["🇸🇬", "Singlish", "In Singapur spricht man oft „Singlish“ – Englisch mit eigenen Wörtern. Keine Panik, wenn's anders klingt!"],
+  ["👍", "„Can!“", "Heißt: „Ja, geht!“ – „Can or not?“ heißt „Geht das?“"],
+  ["😄", "„… lah“", "Ein Füllwort am Satzende, z. B. „OK lah!“. Bedeutet nichts Besonderes."],
+  ["🍜", "„Makan“", "Heißt „essen“. „Shiok!“ heißt „super lecker!“"],
+  ["🥡", "„Tapau“", "Heißt „zum Mitnehmen“. Man kann aber auch einfach „take away“ sagen."],
+  ["🧻", "Taschentuch auf dem Tisch?", "Im Hawker Centre heißt ein Taschentuchpäckchen auf dem Tisch: Der Platz ist reserviert („chope“)."],
+  ["👵", "„Uncle“ & „Auntie“", "So nennt man dort freundlich ältere Leute, z. B. am Essensstand. Ist nett gemeint!"],
+  ["🇲🇾", "Malaysia (Penang, Langkawi, Port Klang)", "Geld: Ringgit (RM). „Terima kasih“ heißt danke, „Selamat pagi“ guten Morgen."],
+  ["🇻🇳", "Vietnam (Phu My)", "Geld: Dong. „Xin chào“ heißt hallo, „Cảm ơn“ (sprich: „gam önn“) heißt danke."],
+  ["🇹🇭", "Thailand (Ko Samui, Laem Chabang)", "Geld: Baht. Frauen sagen „Sawasdee ka“ (hallo) und „Khop khun ka“ (danke). Im Tempel Schultern und Knie bedecken, Schuhe aus."],
+  ["🛥️", "Tenderboote", "Auf Ko Samui geht's meist mit kleinen Tenderbooten an Land. Achte auf die Durchsagen!"],
+  ["💡", "Trinkgeld", "Oft stehen schon 10 % Service auf der Rechnung. Extra Trinkgeld ist kein Muss."],
+];
+
+</script>
+<script>
+// ===== Ahoy! Englisch – App-Logik =====
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const short = de => de.replace(/\s*\(.*?\)/g, "").trim();
+const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?¿¡"“”„…]/g, "").replace(/\s+/g, " ").trim();
+const words = en => en.split(" ").map(w => w.replace(/[.,!?…]/g, "")).filter(Boolean);
+const PROPER = /^(I|I'm|I'd|I'll|Singapore|Germany|German|English|MRT|Australia|Anna|Guest|Services|OK|Kuala|Lumpur|US|Bangkok|Penang|Langkawi|Vietnam|Thailand|Malaysia)$/;
+const tcase = (w, i) => (i === 0 && !PROPER.test(w)) ? w.charAt(0).toLowerCase() + w.slice(1) : w;
+const STOP = new Set("the a an to is it i you please me my at in on of for this that do can we are be and or your it's i'm what how".split(" "));
+
+// ---------- Daten aufbereiten ----------
+const LESSONS = [], ITEMS = {};
+UNITS.forEach((u, ui) => u.lessons.forEach((l, li) => {
+  const key = `${ui}-${li}`;
+  const items = (l.items || []).map((it, ii) => {
+    const o = { id: `${key}-${ii}`, en: it[0], de: it[1], hint: it[2] || "", u: ui, phrase: it[0].split(" ").length >= 3 };
+    ITEMS[o.id] = o; return o;
+  });
+  LESSONS.push({ key, u: ui, l: li, title: l.t, items, dialog: l.dialog, idx: LESSONS.length });
+}));
+const unitItems = u => LESSONS.filter(L => L.u === u).flatMap(L => L.items);
+
+// ---------- Speicher ----------
+const KEY = "ahoy-english-v1";
+const DEF = { done: {}, xp: 0, streak: 0, last: "", days: {}, wrong: {}, installHidden: false,
+  settings: { voice: "", slow: false, departure: "2027-02-02", sound: true, goal: 20 } };
+let S = load();
+if (!S.settings.departure) { S.settings.departure = "2027-02-02"; }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return { ...JSON.parse(JSON.stringify(DEF)), ...s, settings: { ...DEF.settings, ...(s.settings || {}) } }; } catch (e) {}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const pad = n => String(n).padStart(2, "0");
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const dayOffset = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+const streakNow = () => (S.last === today() || S.last === dayOffset(-1)) ? S.streak : 0;
+const xpToday = () => S.days[today()] || 0;
+
+function addXP(n) {
+  const t = today();
+  if (S.last !== t) { S.streak = (S.last === dayOffset(-1)) ? S.streak + 1 : 1; S.last = t; }
+  S.xp += n; S.days[t] = (S.days[t] || 0) + n; save();
+}
+const unlocked = i => i === 0 || !!S.done[LESSONS[i - 1].key];
+const currentIdx = () => { const i = LESSONS.findIndex(L => !S.done[L.key]); return i < 0 ? LESSONS.length : i; };
+
+// ---------- Sprachausgabe ----------
+const HAS_TTS = "speechSynthesis" in window;
+const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/;
+const GOOD = ["Daniel", "Samantha", "Karen", "Arthur", "Martha", "Serena", "Moira", "Kate", "Oliver", "Tessa", "Google UK English Female", "Google UK English Male", "Google US English"];
+let VOICES = [];
+function loadVoices() {
+  if (!HAS_TTS) return;
+  const v = speechSynthesis.getVoices().filter(x => /^en([-_]|$)/i.test(x.lang) && !NOVELTY.test(x.name));
+  const score = x => { let s = 0; const i = GOOD.findIndex(n => x.name.includes(n)); if (i >= 0) s += 100 - i;
+    if (/Enhanced|Premium|Erweitert/i.test(x.name)) s += 40; if (/en[-_]GB/i.test(x.lang)) s += 20; if (/en[-_]US/i.test(x.lang)) s += 10; return s; };
+  VOICES = v.sort((a, b) => score(b) - score(a));
+}
+if (HAS_TTS) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); if (VIEW === "me") render(); }; }
+function voiceList() {
+  if (!VOICES.length) loadVoices();
+  const i = VOICES.findIndex(v => v.name === S.settings.voice);
+  return i > 0 ? [VOICES[i], ...VOICES.filter((_, j) => j !== i)] : VOICES;
+}
+function sayText(t) { return t.replace(/…/g, "").replace(/\bam\b/g, "a.m.").replace(/\bpm\b/g, "p.m."); }
+function speak(text, o = {}) {
+  if (!HAS_TTS || !text) return;
+  if (!o.queue) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(sayText(text));
+  const list = voiceList(); const n = o.voice || 0;
+  const v = list.length ? list[n % list.length] : null;
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+  if (n > 0 && list.length < 2) u.pitch = 1.25;
+  u.rate = o.slow ? 0.6 : (S.settings.slow ? 0.75 : 0.92);
+  if (o.onstart) u.onstart = o.onstart;
+  if (o.onend) u.onend = o.onend;
+  speechSynthesis.speak(u);
+}
+function stopSpeak() { if (HAS_TTS) speechSynthesis.cancel(); }
+function playDialog(id, slow, box) {
+  const D = DIALOGS[id]; stopSpeak();
+  const bubs = box ? $$(".bub", box) : [];
+  D.lines.forEach(([sp, en], i) => speak(en, { queue: true, slow, voice: sp,
+    onstart: () => { bubs.forEach(b => b.classList.remove("playing")); if (bubs[i]) { bubs[i].classList.add("playing"); bubs[i].scrollIntoView({ block: "nearest", behavior: "smooth" }); } },
+    onend: () => { if (i === D.lines.length - 1) bubs.forEach(b => b.classList.remove("playing")); } }));
+}
+
+// kleine Töne
+let AC;
+function beep(ok) {
+  if (!S.settings.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime;
+    (ok ? [[660, 0], [880, .1]] : [[200, 0], [160, .13]]).forEach(([f, dt]) => {
+      const os = AC.createOscillator(), g = AC.createGain();
+      os.type = ok ? "sine" : "triangle"; os.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + dt); g.gain.exponentialRampToValueAtTime(ok ? .2 : .15, t + dt + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dt + .2);
+      os.connect(g); g.connect(AC.destination); os.start(t + dt); os.stop(t + dt + .22);
+    });
+  } catch (e) {}
+}
+
+// Lautsprecher-Buttons überall
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-say]"); if (!b) return;
+  e.stopPropagation(); speak(b.dataset.say, { slow: b.dataset.slow === "1" });
+}, true);
+const spk = (text, slow) => `<button class="spk${slow ? " slow" : ""}" data-say="${esc(text)}"${slow ? ' data-slow="1"' : ""} aria-label="anhören">${slow ? "🐢" : "🔊"}</button>`;
+
+// ---------- Übungen erzeugen ----------
+function distract(item, field, n) {
+  const own = unitItems(item.u), all = Object.values(ITEMS);
+  const val = x => field === "de" ? short(x.de) : x.en;
+  const seen = new Set([norm(val(item))]), out = [];
+  for (const pool of [own, all]) {
+    for (const x of shuffle(pool.filter(x => x.id !== item.id && x.phrase === item.phrase))) {
+      const k = norm(val(x)); if (seen.has(k)) continue; seen.add(k); out.push(val(x)); if (out.length >= n) return out;
+    }
+  }
+  return out;
+}
+function ex1(it) { return it.phrase ? pick([{ t: "mc", dir: "en2de" }, { t: "listen" }]) : pick([{ t: "mc", dir: "en2de" }, { t: "listen" }, { t: "mc", dir: "de2en" }]); }
+function ex2(it) { return it.phrase ? pick([{ t: "build" }, { t: "build" }, { t: "lbuild" }, { t: "gap" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]); }
+const withItem = (e, it) => ({ ...e, item: it });
+
+function genLesson(L) {
+  if (L.dialog) return genDialogLesson(L);
+  const first = !S.done[L.key], items = L.items, many = items.length > 8, seq = [];
+  items.forEach((it, i) => {
+    if (first) seq.push({ t: "intro", item: it });
+    if (!many || i % 2 === 1 || !first) seq.push(withItem(ex1(it), it));
+  });
+  const m = shuffle(items.filter(x => short(x.de).length <= 30)).slice(0, 5);
+  if (m.length >= 3) seq.push({ t: "match", items: m });
+  const r2 = shuffle(items).sort((a, b) => b.phrase - a.phrase).slice(0, 5);
+  shuffle(r2).forEach(it => seq.push(withItem(ex2(it), it)));
+  return seq;
+}
+function genDialogLesson(L) {
+  const D = DIALOGS[L.dialog], seq = [{ t: "dialog", d: L.dialog }];
+  D.qs.forEach((_, qi) => seq.push({ t: "dq", d: L.dialog, qi }));
+  shuffle(unitItems(L.u)).slice(0, 6).forEach(it => seq.push(withItem(it.phrase ? pick([{ t: "build" }, { t: "lbuild" }, { t: "listen" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]), it)));
+  return seq;
+}
+function genPractice() {
+  const learned = LESSONS.filter(L => S.done[L.key]).flatMap(L => L.items);
+  if (!learned.length) return null;
+  const top = learned.map(it => ({ it, w: 1 + 3 * (S.wrong[it.id] || 0) + Math.random() * 2.5 }))
+    .sort((a, b) => b.w - a.w).slice(0, 10).map(x => x.it);
+  const seq = top.map(it => withItem(it.phrase ? pick([{ t: "build" }, { t: "lbuild" }, { t: "gap" }, { t: "listen" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }, { t: "mc", dir: "en2de" }]), it));
+  const m = shuffle(top.filter(x => short(x.de).length <= 30)).slice(0, 5);
+  if (m.length >= 3) seq.splice(4, 0, { t: "match", items: m });
+  return seq;
+}
+
+// ---------- Lektion abspielen ----------
+let R = null;
+const LB = () => $("#lesson .lbody"), LF = () => $("#lesson .lfoot");
+
+function startRun(seq, meta) {
+  R = { seq: [...seq], meta, solved: 0, right: 0, wrong: 0, cur: null, check: null };
+  const el = $("#lesson"); el.classList.remove("hidden");
+  $("#lesson .close").onclick = askQuit;
+  next();
+}
+function updateBar() {
+  const rest = R.seq.length + (R.cur ? 1 : 0);
+  $("#lesson .pbar>div").style.width = Math.max(4, 100 * R.solved / (R.solved + rest)) + "%";
+}
+function next() {
+  stopSpeak();
+  if (!R.seq.length) { R.cur = null; updateBar(); return finish(); }
+  R.cur = R.seq.shift(); R.check = null;
+  LB().scrollTop = 0;
+  updateBar();
+  RENDER[R.cur.t](R.cur);
+}
+function footCheck(label = "Prüfen") {
+  const f = LF(); f.className = "lfoot";
+  f.innerHTML = `<div class="inner"><button class="btn" id="chk" disabled>${label}</button></div>`;
+  $("#chk").onclick = doCheck;
+}
+const canCheck = b => { const c = $("#chk"); if (c) c.disabled = !b; };
+function footNext(label = "Weiter") {
+  const f = LF(); f.className = "lfoot";
+  f.innerHTML = `<div class="inner"><button class="btn" id="chk">${label}</button></div>`;
+  $("#chk").onclick = () => { R.solved++; R.cur = null; next(); };
+}
+const PRAISE = ["Super!", "Richtig!", "Klasse!", "Sehr gut!", "Perfekt!", "Weiter so!", "Toll gemacht!"];
+function doCheck() {
+  const res = R.check(); if (!res) return;
+  const it = R.cur.item;
+  if (res.ok) {
+    R.solved++; R.right++;
+    if (it && R.meta.practice && S.wrong[it.id]) { S.wrong[it.id]--; if (!S.wrong[it.id]) delete S.wrong[it.id]; }
+  } else {
+    R.wrong++;
+    if (it) S.wrong[it.id] = (S.wrong[it.id] || 0) + 1;
+    R.seq.push({ ...R.cur });
+  }
+  save(); beep(res.ok);
+  $$("#lesson .lbody button").forEach(b => { if (!b.dataset.say) b.disabled = true; });
+  if (res.say) setTimeout(() => speak(res.say), res.ok ? 350 : 500);
+  const f = LF(); f.className = "lfoot " + (res.ok ? "ok" : "bad");
+  f.innerHTML = `<div class="inner"><div class="fb-title">${res.ok ? "✅ " + pick(PRAISE) : "❌ Leider falsch"}</div>
+    ${res.ok ? (res.extra ? `<div class="fb-text">${res.extra}</div>` : "") : `<div class="fb-text">Richtig ist:<br><b>${esc(res.correct)}</b>${res.extra ? "<br>" + res.extra : ""}</div>`}
+    <button class="btn ${res.ok ? "ok" : "bad"}" id="go">Weiter</button></div>`;
+  $("#go").onclick = () => { R.cur = null; next(); };
+}
+
+const RENDER = {
+  intro({ item: it }) {
+    LB().innerHTML = `<div class="intro"><span class="badge">NEU</span>
+      <div class="listen-row" style="margin:14px 0 6px">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>
+      <div class="en">${esc(it.en)}</div><div class="de">${esc(it.de)}</div>
+      ${it.hint ? `<div class="hint">💡 ${esc(it.hint)}</div>` : ""}</div>`;
+    speak(it.en); footNext();
+  },
+  mc({ item: it, dir }) {
+    const en2de = dir === "en2de", n = it.phrase ? 2 : 3;
+    const right = en2de ? short(it.de) : it.en;
+    const opts = shuffle([right, ...distract(it, en2de ? "de" : "en", n)]);
+    LB().innerHTML = `<div class="qtitle">${en2de ? "Was bedeutet das?" : "Wie sagt man das auf Englisch?"}</div>
+      <div class="prompt">${en2de ? spk(it.en) : ""}<div class="txt">${en2de ? "" : "🇩🇪 "}${esc(en2de ? it.en : it.de)}</div></div>
+      <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>`;
+    let sel = null;
+    $$(".choice", LB()).forEach((b, i) => b.onclick = () => {
+      $$(".choice", LB()).forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = opts[i]; canCheck(true);
+      if (!en2de) speak(sel);
+    });
+    if (en2de) speak(it.en);
+    footCheck();
+    R.check = () => { const ok = sel === right; markChoices(right, sel);
+      return { ok, correct: right, say: en2de ? null : it.en, extra: en2de ? "" : `🇩🇪 ${esc(it.de)}` }; };
+  },
+  listen({ item: it }) {
+    const opts = shuffle([it.en, ...distract(it, "en", it.phrase ? 2 : 3)]);
+    LB().innerHTML = `<div class="qtitle">Was hörst du?</div>
+      <div class="listen-row">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>
+      <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>`;
+    let sel = null;
+    $$(".choice", LB()).forEach((b, i) => b.onclick = () => { $$(".choice", LB()).forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = opts[i]; canCheck(true); });
+    speak(it.en); footCheck();
+    R.check = () => { const ok = sel === it.en; markChoices(it.en, sel); return { ok, correct: it.en, extra: `🇩🇪 ${esc(it.de)}` }; };
+  },
+  build(ex) { buildEx(ex, false); },
+  lbuild(ex) { buildEx(ex, true); },
+  gap(ex) {
+    const it = ex.item, ws = words(it.en);
+    const cand = ws.map((w, i) => i).filter(i => !STOP.has(ws[i].toLowerCase()) && ws[i].length > 2);
+    if (!cand.length) return buildEx(ex, false);
+    const gi = pick(cand), right = ws[gi];
+    const pool = [...new Set(unitItems(it.u).flatMap(x => words(x.en)).map(w => w.toLowerCase()))]
+      .filter(w => !STOP.has(w) && w.length > 2 && w !== right.toLowerCase() && !ws.map(x => x.toLowerCase()).includes(w));
+    const opts = shuffle([right, ...shuffle(pool).slice(0, 2).map(w => PROPER.test(right) ? w.charAt(0).toUpperCase() + w.slice(1) : w)]);
+    const parts = it.en.split(" ");
+    LB().innerHTML = `<div class="qtitle">Ergänze den Satz</div>
+      <div class="gap-sent">${parts.map((p, i) => i === gi ? p.replace(/[^.,!?]+/, '<span class="blank">&nbsp;</span>') : esc(p)).join(" ")}</div>
+      <div class="sub">🇩🇪 ${esc(it.de)}</div>
+      <div class="bank">${opts.map(o => `<button class="tile">${esc(o)}</button>`).join("")}</div>`;
+    let sel = null;
+    $$(".bank .tile", LB()).forEach((b, i) => b.onclick = () => { sel = opts[i]; $(".blank", LB()).textContent = sel; canCheck(true); });
+    footCheck();
+    R.check = () => ({ ok: sel === right, correct: it.en, say: it.en });
+  },
+  match({ items }) {
+    const L = shuffle(items), Rr = shuffle(items);
+    LB().innerHTML = `<div class="qtitle">Finde die Paare</div><div class="pairs">${L.map((x, i) =>
+      `<button class="pair" data-side="l" data-id="${x.id}">${esc(x.en)}</button><button class="pair" data-side="r" data-id="${Rr[i].id}">${esc(short(Rr[i].de))}</button>`).join("")}</div>`;
+    let sl = null, sr = null, left = items.length, errs = 0;
+    const f = LF(); f.className = "lfoot"; f.innerHTML = `<div class="inner"><button class="btn" disabled>Tippe ein Paar an</button></div>`;
+    $$(".pair", LB()).forEach(b => b.onclick = () => {
+      if (b.dataset.side === "l") { speak(ITEMS[b.dataset.id].en); sl = b; } else sr = b;
+      $$(`.pair[data-side=${b.dataset.side}]`, LB()).forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+      if (sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if (a.dataset.id === c.dataset.id) {
+          a.classList.remove("sel"); c.classList.remove("sel"); a.classList.add("gone"); c.classList.add("gone"); left--;
+          if (!left) { R.check = () => ({ ok: true, extra: errs ? `${errs} Fehlversuch${errs > 1 ? "e" : ""} – passt schon! 😊` : "Alle Paare gefunden!" }); R.cur.item = null; doCheck(); }
+        } else {
+          errs++; S.wrong[a.dataset.id] = (S.wrong[a.dataset.id] || 0) + 1; save(); beep(false);
+          [a, c].forEach(x => { x.classList.remove("sel"); x.classList.add("err"); setTimeout(() => x.classList.remove("err"), 350); });
+        }
+      }
+    });
+  },
+  dialog({ d }) {
+    const D = DIALOGS[d];
+    LB().innerHTML = `<span class="badge">GESPRÄCH</span><div class="qtitle">${D.icon} ${esc(D.title)}</div>
+      <div class="sub">Hör gut zu! Gleich kommen Fragen dazu.</div>
+      <div class="ctrl"><button class="btn small" id="pl">▶ Anhören</button><button class="btn small ghost" id="ps">🐢 Langsam</button></div>
+      <div class="toggle"><button id="tde">Deutsch zeigen</button></div>
+      ${dialogHTML(D, true)}`;
+    const box = $(".dlg", LB());
+    $("#pl").onclick = () => playDialog(d, false, box);
+    $("#ps").onclick = () => playDialog(d, true, box);
+    $("#tde").onclick = e => { box.classList.toggle("hide-de"); e.target.classList.toggle("on"); };
+    playDialog(d, false, box);
+    footNext("Weiter zu den Fragen");
+  },
+  dq({ d, qi }) {
+    const D = DIALOGS[d], [q, opts0] = D.qs[qi], right = opts0[0], opts = shuffle(opts0);
+    LB().innerHTML = `<span class="badge">FRAGE ${qi + 1} VON ${D.qs.length}</span><div class="qtitle">${esc(q)}</div>
+      <div class="ctrl"><button class="btn small ghost" id="pl">🔊 Nochmal anhören</button><button class="btn small ghost" id="tx">📄 Text zeigen</button></div>
+      <div id="txt" class="hidden">${dialogHTML(D, true)}</div>
+      <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>`;
+    $("#pl").onclick = () => playDialog(d, false, $("#txt .dlg"));
+    $("#tx").onclick = () => $("#txt").classList.toggle("hidden");
+    let sel = null;
+    $$(".choice", LB()).forEach((b, i) => b.onclick = () => { $$(".choice", LB()).forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = opts[i]; canCheck(true); });
+    footCheck();
+    R.check = () => { markChoices(right, sel); return { ok: sel === right, correct: right }; };
+  },
+};
+function markChoices(right, sel) {
+  $$(".choice", LB()).forEach(b => { if (b.textContent === right) b.classList.add("right"); else if (b.textContent === sel) b.classList.add("wrong"); b.classList.remove("sel"); });
+}
+function dialogHTML(D, hideDe) {
+  return `<div class="dlg${hideDe ? " hide-de" : ""}">${D.lines.map(([sp, en, de]) =>
+    `<button class="bub${sp === 1 ? " r" : ""}" data-say="${esc(en)}"><span class="who">${esc(D.who[sp] || "")}</span><span class="en">${esc(en)}</span><span class="tr">${esc(de)}</span></button>`).join("")}</div>`;
+}
+function buildEx(ex, listen) {
+  const it = ex.item, target = words(it.en).map(tcase);
+  const ownWords = new Set(target.map(w => w.toLowerCase()));
+  const extra = shuffle([...new Set(unitItems(it.u).filter(x => x.id !== it.id).flatMap(x => words(x.en)).map(w => PROPER.test(w) ? w : w.toLowerCase()))]
+    .filter(w => !ownWords.has(w.toLowerCase()))).slice(0, Math.min(4, 2 + Math.floor(target.length / 4)));
+  const tiles = shuffle([...target, ...extra]);
+  LB().innerHTML = `<div class="qtitle">${listen ? "Tippe, was du hörst" : "Übersetze diesen Satz"}</div>
+    ${listen ? `<div class="listen-row" style="margin:6px 0 16px">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>`
+             : `<div class="prompt"><div class="txt">🇩🇪 ${esc(it.de)}</div></div>`}
+    <div class="answer-area"></div>
+    <div class="bank">${tiles.map((w, i) => `<button class="tile" data-i="${i}">${esc(w)}</button>`).join("")}</div>`;
+  const area = $(".answer-area", LB()); const chosen = [];
+  const upd = () => canCheck(chosen.length > 0);
+  $$(".bank .tile", LB()).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; b.classList.add("used"); chosen.push(i);
+    const t = document.createElement("button"); t.className = "tile"; t.textContent = tiles[i];
+    t.onclick = () => { chosen.splice(chosen.indexOf(i), 1); t.remove(); b.classList.remove("used"); upd(); };
+    area.appendChild(t); upd();
+  });
+  if (listen) speak(it.en);
+  footCheck();
+  R.check = () => {
+    const ok = norm(chosen.map(i => tiles[i]).join(" ")) === norm(target.join(" "));
+    return { ok, correct: it.en, say: it.en, extra: listen ? `🇩🇪 ${esc(it.de)}` : "" };
+  };
+}
+
+function askQuit() {
+  sheet(`<h3>Lektion abbrechen?</h3><p>Dein Fortschritt in dieser Lektion geht verloren.</p>
+    <button class="btn" id="stay">Weiterlernen</button><button class="btn ghost" id="quit">Abbrechen</button>`, s => {
+    $("#stay", s).onclick = closeSheet;
+    $("#quit", s).onclick = () => { closeSheet(); endRun(); };
+  });
+}
+function endRun() { stopSpeak(); R = null; $("#lesson").classList.add("hidden"); render(); }
+
+function finish() {
+  const before = xpToday(), goal = S.settings.goal;
+  const xp = 10 + (R.wrong === 0 && !R.meta.practice ? 5 : 0);
+  if (R.meta.lesson) S.done[R.meta.lesson] = true;
+  addXP(xp);
+  const acc = Math.round(100 * R.right / Math.max(1, R.right + R.wrong));
+  const goalNow = before < goal && xpToday() >= goal;
+  LB().innerHTML = `<div class="done-screen"><div class="big">${acc === 100 ? "🏆" : "🎉"}</div>
+    <h2>${R.meta.practice ? "Übung geschafft!" : "Lektion geschafft!"}</h2>
+    <div class="res"><div style="border-color:var(--gold)"><small style="background:var(--gold)">XP</small><b>+${xp}</b></div>
+    <div style="border-color:var(--ok)"><small style="background:var(--ok)">Richtig</small><b>${acc}%</b></div>
+    <div style="border-color:#ea580c"><small style="background:#ea580c">Streak</small><b>🔥 ${streakNow()}</b></div></div>
+    ${goalNow ? `<div class="card" style="margin-top:16px;border-color:var(--gold)">🎯 <b>Tagesziel erreicht!</b> Super gemacht!</div>` : ""}
+    ${R.wrong === 0 && !R.meta.practice ? `<p class="sub" style="margin-top:14px">Keine Fehler – +5 Bonus-XP! ⭐</p>` : ""}</div>`;
+  beep(true);
+  const f = LF(); f.className = "lfoot";
+  f.innerHTML = `<div class="inner"><button class="btn" id="chk">Weiter</button></div>`;
+  $("#chk").onclick = endRun;
+}
+
+// ---------- Bottom-Sheet ----------
+function sheet(html, init) {
+  closeSheet();
+  const bg = document.createElement("div"); bg.className = "sheet-bg"; bg.id = "sheet";
+  bg.innerHTML = `<div class="sheet">${html}</div>`;
+  bg.onclick = e => { if (e.target === bg) closeSheet(); };
+  document.body.appendChild(bg); if (init) init(bg);
+}
+function closeSheet() { const s = $("#sheet"); if (s) s.remove(); }
+
+// ---------- Ansichten ----------
+let VIEW = "home", LISTEN_OPEN = null;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = () => navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+
+function topbar() {
+  const st = streakNow();
+  return `<div class="topbar"><div class="stat fire${st ? "" : " dim"}">🔥 ${st}</div>
+    <div class="stat goal">🎯 ${Math.min(xpToday(), S.settings.goal)}/${S.settings.goal}</div>
+    <div class="stat star">⭐ ${S.xp}</div></div>`;
+}
+function countdown() {
+  const dep = S.settings.departure;
+  if (!dep) return `<div class="banner"><div class="big">🚢</div><div><b>Englisch für die Kreuzfahrt</b><br><span style="font-size:15px">Tipp: Trag im Profil dein Abfahrtsdatum ein!</span></div></div>`;
+  const [y, m, d] = dep.split("-").map(Number);
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const days = Math.round((new Date(y, m - 1, d) - now) / 86400000);
+  if (days > 0) return `<div class="banner"><div class="big">🚢</div><div><b>Noch ${days} ${days === 1 ? "Tag" : "Tage"}</b><br><span style="font-size:15px">bis es nach Singapur geht!</span></div></div>`;
+  if (days === 0) return `<div class="banner"><div class="big">🎉</div><div><b>Heute geht's los!</b><br><span style="font-size:15px">Gute Reise – you can do it!</span></div></div>`;
+  return `<div class="banner"><div class="big">🌴</div><div><b>Have a great trip!</b><br><span style="font-size:15px">Gute Reise und viel Spaß!</span></div></div>`;
+}
+const OFFS = [0, 52, 78, 52, 0, -52, -78, -52];
+
+function viewHome() {
+  const cur = currentIdx(); let k = 0;
+  let html = topbar() + countdown();
+  if (isIOS && !standalone() && !S.installHidden)
+    html += `<div class="install"><button class="x" id="hideInst">✕</button><b>📲 Als App speichern:</b><br>Unten auf <b>Teilen</b> <span style="font-size:20px">⎙</span> tippen → <b>„Zum Home-Bildschirm“</b>. Danach immer über das App-Symbol öffnen, dann bleibt dein Fortschritt erhalten.</div>`;
+  if (Object.keys(S.done).length)
+    html += `<button class="btn ghost" id="practice" style="margin-bottom:6px">💪 Üben${Object.keys(S.wrong).length ? " (Fehler & Wiederholung)" : " (Wiederholung)"}</button>`;
+  UNITS.forEach((u, ui) => {
+    const first = LESSONS.findIndex(L => L.u === ui);
+    const lockU = !unlocked(first);
+    html += `<div class="unit-head${lockU ? " locked" : ""}" style="background:${u.color}"><div class="em">${u.emoji}</div><div><small>Einheit ${ui + 1}</small><b>${esc(u.title)}</b></div></div><div class="path">`;
+    LESSONS.filter(L => L.u === ui).forEach(L => {
+      const i = L.idx, open = unlocked(i), done = !!S.done[L.key], isCur = i === cur;
+      const icon = !open ? "🔒" : L.dialog ? "🎧" : done ? "★" : "★";
+      html += `<div class="node-wrap" style="transform:translateX(${OFFS[k++ % OFFS.length]}px)">
+        ${isCur ? `<div class="start-bubble">START</div>` : ""}
+        <button class="node${open ? "" : " lock"}${done ? " done" : ""}${isCur ? " cur" : ""}" data-l="${i}" style="background:${u.color}">${icon}<span class="lbl">${esc(L.title)}</span></button></div>`;
+    });
+    html += `</div>`;
+  });
+  if (cur >= LESSONS.length) html += `<div class="card" style="text-align:center">🏆 <b>Alles geschafft!</b><br>Jetzt am besten täglich „Üben“ und im Tab „Hören“ die Gespräche wiederholen.</div>`;
+  return html;
+}
+function bindHome(root) {
+  const h = $("#hideInst", root); if (h) h.onclick = () => { S.installHidden = true; save(); render(); };
+  const p = $("#practice", root); if (p) p.onclick = () => { const seq = genPractice(); if (seq) startRun(seq, { practice: true }); };
+  $$(".node", root).forEach(b => b.onclick = () => {
+    const L = LESSONS[+b.dataset.l];
+    if (!unlocked(L.idx)) return sheet(`<h3>🔒 Noch gesperrt</h3><p>Schaff erst die Lektionen davor – dann geht's hier weiter!</p><button class="btn" id="ok">Okay</button>`, s => $("#ok", s).onclick = closeSheet);
+    const done = !!S.done[L.key];
+    sheet(`<h3>${L.dialog ? "🎧 " : ""}${esc(L.title)}</h3><p>Einheit ${L.u + 1} · ${esc(UNITS[L.u].title)}${done ? " · ✓ geschafft" : ""}</p>
+      <button class="btn" id="go">${done ? "Nochmal üben" : "Los geht's!"}</button>`, s => $("#go", s).onclick = () => { closeSheet(); startRun(genLesson(L), { lesson: L.key }); });
+  });
+  if (!bindHome.scrolled) { bindHome.scrolled = true; const c = $(".node.cur", root); if (c && currentIdx() > 1) setTimeout(() => c.scrollIntoView({ block: "center" }), 50); }
+}
+
+function viewBook() {
+  let html = `<h1>📖 Spickzettel</h1><input class="search" id="q" type="search" placeholder="Suchen (deutsch oder englisch) …" autocomplete="off">
+    <div id="res"></div><div id="all">`;
+  html += `<details class="pb-unit"><summary><span style="font-size:24px">🌏</span> Reise-Tipps</summary>${TIPS.map(t =>
+    `<div class="tip"><div class="e">${t[0]}</div><div><b>${esc(t[1])}</b><span>${esc(t[2])}</span></div></div>`).join("")}</details>`;
+  UNITS.forEach((u, ui) => {
+    html += `<details class="pb-unit"><summary><span style="font-size:24px">${u.emoji}</span> ${esc(u.title)}</summary>${unitItems(ui).map(rowHTML).join("")}</details>`;
+  });
+  return html + `</div>`;
+}
+const rowHTML = it => `<div class="pb-row"><div class="t"><b>${esc(it.en)}</b><span>${esc(it.de)}</span></div>${spk(it.en)}</div>`;
+function bindBook(root) {
+  const q = $("#q", root), res = $("#res", root), all = $("#all", root);
+  q.oninput = () => {
+    const v = norm(q.value);
+    if (!v) { res.innerHTML = ""; all.classList.remove("hidden"); return; }
+    const hits = Object.values(ITEMS).filter(it => norm(it.en).includes(v) || norm(it.de).includes(v));
+    all.classList.add("hidden");
+    res.innerHTML = `<div class="pb-unit">${hits.length ? hits.map(rowHTML).join("") : `<div class="pb-row">Nichts gefunden 🤔</div>`}</div>`;
+  };
+}
+
+function viewListen() {
+  if (LISTEN_OPEN) {
+    const D = DIALOGS[LISTEN_OPEN];
+    return `<button class="btn ghost small" id="back" style="width:auto;margin-bottom:10px">‹ Zurück</button>
+      <h1>${D.icon} ${esc(D.title)}</h1>
+      <div class="ctrl"><button class="btn small" id="pl">▶ Abspielen</button><button class="btn small ghost" id="ps">🐢 Langsam</button></div>
+      <div class="toggle"><button id="ten" class="on">Englisch</button><button id="tde">Deutsch</button></div>
+      <p class="sub" style="font-size:15px;margin:-4px 0 8px">Tipp: Auf einen Satz tippen = nur diesen Satz anhören.</p>
+      ${dialogHTML(D, true)}
+      <h2>Verstanden? 🤔</h2>
+      ${D.qs.map(([q, o], qi) => `<div class="card qcard"><b>${esc(q)}</b><div class="choices" style="margin-top:10px" data-q="${qi}">${shuffle(o).map(x => `<button class="choice">${esc(x)}</button>`).join("")}</div></div>`).join("")}`;
+  }
+  const keys = LESSONS.filter(L => L.dialog).map(L => L.dialog);
+  const extra = Object.keys(DIALOGS).filter(k => DIALOGS[k].extra);
+  const item = k => `<div class="card"><button class="dl-item" data-d="${k}"><div class="e">${DIALOGS[k].icon}</div><div><b>${esc(DIALOGS[k].title)}</b><small>${DIALOGS[k].lines.length} Sätze · ${DIALOGS[k].qs.length} Fragen</small></div></button></div>`;
+  return `<h1>🎧 Hören</h1><p class="sub">Gespräche und Durchsagen zum Anhören – so oft du willst.</p>
+    <h2>📢 Durchsagen an Bord</h2>${["captain", ...extra].map(item).join("")}
+    <h2>💬 Gespräche</h2>${keys.filter(k => k !== "captain").map(item).join("")}`;
+}
+function bindListen(root) {
+  if (LISTEN_OPEN) {
+    const D = DIALOGS[LISTEN_OPEN], box = $(".dlg", root);
+    $("#back", root).onclick = () => { stopSpeak(); LISTEN_OPEN = null; render(); };
+    $("#pl", root).onclick = () => playDialog(LISTEN_OPEN, false, box);
+    $("#ps", root).onclick = () => playDialog(LISTEN_OPEN, true, box);
+    $("#ten", root).onclick = e => { box.classList.toggle("hide-en"); e.target.classList.toggle("on"); };
+    $("#tde", root).onclick = e => { box.classList.toggle("hide-de"); e.target.classList.toggle("on"); };
+    $$("[data-q]", root).forEach(c => { const right = D.qs[+c.dataset.q][1][0];
+      $$(".choice", c).forEach(b => b.onclick = () => { const ok = b.textContent === right; beep(ok);
+        $$(".choice", c).forEach(x => { x.disabled = true; if (x.textContent === right) x.classList.add("right"); });
+        if (!ok) b.classList.add("wrong"); }); });
+    window.scrollTo(0, 0);
+    return;
+  }
+  $$(".dl-item", root).forEach(b => b.onclick = () => { LISTEN_OPEN = b.dataset.d; render(); });
+}
+
+function viewMe() {
+  const doneN = Object.keys(S.done).length;
+  const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i);
+    return `<div><i>${S.days[dstr(d)] ? "🔥" : "⚪️"}</i>${"SoMoDiMiDoFrSa".substr(d.getDay() * 2, 2)}</div>`; }).join("");
+  const vs = voiceList();
+  return `<h1>👤 Profil</h1>
+    <div class="stats">
+      <div class="card"><div class="e">🔥</div><div><b>${streakNow()}</b><small>Tage am Stück</small></div></div>
+      <div class="card"><div class="e">⭐</div><div><b>${S.xp}</b><small>XP gesamt</small></div></div>
+      <div class="card"><div class="e">📚</div><div><b>${doneN}/${LESSONS.length}</b><small>Lektionen</small></div></div>
+      <div class="card"><div class="e">🎯</div><div><b>${xpToday()}/${S.settings.goal}</b><small>XP heute</small></div></div>
+    </div>
+    <div class="card"><b>Diese Woche</b><div class="week">${wk}</div>
+      <div class="goalbar"><div style="width:${100 * doneN / LESSONS.length}%"></div></div><small class="sub">Gesamtfortschritt</small></div>
+    <h2>⚙️ Einstellungen</h2>
+    <div class="card">
+      <div class="set-row"><label for="dep">🚢 Abfahrt</label><input type="date" id="dep" value="${S.settings.departure}"></div>
+      <div class="set-row"><label>🎯 Tagesziel</label><div class="seg" id="goal">${[10, 20, 30].map(g => `<button data-g="${g}" class="${S.settings.goal === g ? "on" : ""}">${g / 10}×</button>`).join("")}</div></div>
+      <div class="set-row"><label>🗣️ Tempo</label><div class="seg" id="spd"><button data-s="0" class="${S.settings.slow ? "" : "on"}">Normal</button><button data-s="1" class="${S.settings.slow ? "on" : ""}">Langsam</button></div></div>
+      <div class="set-row"><label for="vc">🔊 Stimme</label>${vs.length ? `<select id="vc">${vs.map(v => `<option value="${esc(v.name)}"${v === vs[0] ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>` : `<small class="sub">Standard</small>`}</div>
+      <div class="set-row"><label>🔔 Töne</label><div class="seg" id="snd"><button data-v="1" class="${S.settings.sound ? "on" : ""}">An</button><button data-v="0" class="${S.settings.sound ? "" : "on"}">Aus</button></div></div>
+      <button class="btn ghost small" id="test" style="margin-top:8px">🔊 Stimme testen</button>
+    </div>
+    <div class="card" style="font-size:16px"><b>💡 Hilfe</b><br>
+      • <b>Kein Ton?</b> Den Stumm-Schalter an der Seite vom iPhone prüfen und lauter machen.<br>
+      • Tagesziel 2× = etwa 2 Lektionen ≈ 10 Minuten.<br>
+      • Läuft auch ohne Internet (z. B. auf See), wenn die App einmal geöffnet war.<br>
+      • Bessere Stimmen: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → z. B. „Daniel (Erweitert)“ laden.</div>
+    <button class="btn ghost small" id="reset" style="color:var(--bad);margin-top:6px">Fortschritt zurücksetzen</button>
+    <p class="sub" style="text-align:center;font-size:13px;margin-top:20px">Ahoy! Englisch · mit ❤️ gemacht</p>`;
+}
+function bindMe(root) {
+  $("#dep", root).onchange = e => { S.settings.departure = e.target.value; save(); };
+  $$("#goal button", root).forEach(b => b.onclick = () => { S.settings.goal = +b.dataset.g; save(); render(); });
+  $$("#spd button", root).forEach(b => b.onclick = () => { S.settings.slow = b.dataset.s === "1"; save(); render(); speak("Hello! How are you?"); });
+  $$("#snd button", root).forEach(b => b.onclick = () => { S.settings.sound = b.dataset.v === "1"; save(); render(); beep(true); });
+  const vc = $("#vc", root); if (vc) vc.onchange = () => { S.settings.voice = vc.value; save(); speak("Good morning! Welcome on board."); };
+  $("#test", root).onclick = () => speak("Good morning! Welcome on board.");
+  $("#reset", root).onclick = () => sheet(`<h3>Wirklich zurücksetzen?</h3><p>Alle Lektionen, XP und der Streak werden gelöscht.</p>
+    <button class="btn" id="no">Nein, behalten</button><button class="btn ghost" id="yes" style="color:var(--bad)">Ja, alles löschen</button>`, s => {
+    $("#no", s).onclick = closeSheet;
+    $("#yes", s).onclick = () => { const keep = S.settings; S = JSON.parse(JSON.stringify(DEF)); S.settings = keep; save(); closeSheet(); render(); };
+  });
+}
+
+const VIEWS = { home: [viewHome, bindHome], book: [viewBook, bindBook], listen: [viewListen, bindListen], me: [viewMe, bindMe] };
+function render() {
+  const root = $("#view"); const [v, b] = VIEWS[VIEW];
+  root.innerHTML = v(); b(root);
+  $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === VIEW));
+}
+$$(".tab").forEach(t => t.onclick = () => {
+  stopSpeak();
+  if (VIEW === t.dataset.v && t.dataset.v === "listen") LISTEN_OPEN = null;
+  VIEW = t.dataset.v; render(); window.scrollTo(0, 0);
+});
+render();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+</script>
+</body>
+</html>
