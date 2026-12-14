@@ -242,48 +242,49 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:2px 
 </section>
 
 <script>
+const LANG = "de";
 // ===== LERNINHALTE =====
 // Item: [englisch, deutsch, tipp(optional)]
 // Lektion mit "dialog" = Gesprächs-Lektion (Hören + Fragen + Wiederholung)
 
 const UNITS = [
-{ title: "Hallo & Höflichkeit", emoji: "👋", color: "#14b8a6", lessons: [
-  { t: "Begrüßen", items: [
-    ["Hello!", "Hallo!"],
-    ["Good morning!", "Guten Morgen!"],
-    ["Good evening!", "Guten Abend!"],
-    ["Goodbye!", "Auf Wiedersehen!"],
-    ["See you later!", "Bis später!"],
-    ["How are you?", "Wie geht es Ihnen?"],
-    ["I'm fine, thank you.", "Mir geht es gut, danke."],
+{ title: "Höflich & sicher reden", emoji: "👋", color: "#14b8a6", lessons: [
+  { t: "Höflich fragen", items: [
+    ["Excuse me, could you help me, please?", "Entschuldigung, könnten Sie mir bitte helfen?"],
+    ["Sorry to bother you.", "Entschuldigen Sie die Störung."],
+    ["Could you tell me the way to the pool?", "Könnten Sie mir den Weg zum Pool sagen?", "Mit „Could you tell me …?“ klingt jede Frage höflicher."],
+    ["Would you mind helping me?", "Würde es Ihnen etwas ausmachen, mir zu helfen?", "„Would you mind …ing?“ ist sehr höflich. Die Antwort „No, not at all!“ heißt: Nein, gar nicht – also JA, ich helfe!"],
+    ["Is it OK if I sit here?", "Ist es okay, wenn ich mich hier hinsetze?"],
+    ["Thank you so much for your help.", "Vielen Dank für Ihre Hilfe."],
+    ["You're very kind.", "Sie sind sehr freundlich."],
   ]},
-  { t: "Bitte & Danke", items: [
-    ["please", "bitte"],
-    ["Thank you!", "Danke!"],
-    ["Thank you very much!", "Vielen Dank!"],
-    ["You're welcome.", "Gern geschehen."],
-    ["Excuse me.", "Entschuldigung. (um etwas zu fragen)", "„Excuse me“ sagt man, um jemanden anzusprechen."],
-    ["Sorry!", "Entschuldigung! / Tut mir leid!", "„Sorry“ sagt man, wenn man etwas falsch gemacht hat oder nicht verstanden hat."],
-    ["No problem.", "Kein Problem."],
+  { t: "Nicht verstanden?", items: [
+    ["Sorry, I didn't catch that.", "Entschuldigung, das habe ich nicht mitbekommen.", "„to catch“ heißt hier: akustisch mitkriegen."],
+    ["Could you say that again, please?", "Könnten Sie das bitte noch einmal sagen?"],
+    ["Could you speak more slowly, please?", "Könnten Sie bitte langsamer sprechen?", "Der wichtigste Satz der Reise! 😉"],
+    ["What do you mean?", "Was meinen Sie?"],
+    ["How do you spell that?", "Wie schreibt man das?"],
+    ["Sorry, my English is not very good.", "Entschuldigung, mein Englisch ist nicht sehr gut."],
+    ["Could you show me, please?", "Könnten Sie es mir bitte zeigen?"],
+  ]},
+  { t: "Reagieren", items: [
+    ["I'm afraid not.", "Leider nicht.", "„I'm afraid …“ heißt hier „leider“ – nicht „ich habe Angst“!"],
+    ["I'm not sure.", "Ich bin mir nicht sicher."],
+    ["That sounds great!", "Das klingt super!"],
+    ["It doesn't matter.", "Das macht nichts."],
+    ["Never mind.", "Schon gut. / Nicht so wichtig."],
+    ["I agree.", "Da stimme ich zu."],
+    ["Sure, go ahead!", "Klar, bitte sehr!", "Antwort, wenn jemand fragt, ob er etwas darf (z. B. sich hinsetzen)."],
     ["Here you are.", "Bitte schön. (beim Überreichen)"],
   ]},
-  { t: "Ich verstehe nicht", items: [
-    ["I don't understand.", "Ich verstehe nicht."],
-    ["Could you speak more slowly, please?", "Könnten Sie bitte langsamer sprechen?", "Der wichtigste Satz der Reise! 😉"],
-    ["Can you repeat that, please?", "Können Sie das bitte wiederholen?"],
-    ["Do you speak German?", "Sprechen Sie Deutsch?"],
-    ["I speak a little English.", "Ich spreche ein bisschen Englisch."],
-    ["What does that mean?", "Was bedeutet das?"],
-    ["Can you write it down, please?", "Können Sie das bitte aufschreiben?"],
-  ]},
-  { t: "Ja, nein, vielleicht", items: [
-    ["yes", "ja"],
-    ["no", "nein"],
-    ["maybe", "vielleicht"],
-    ["Of course!", "Natürlich!"],
-    ["I don't know.", "Ich weiß es nicht."],
-    ["I think so.", "Ich glaube schon."],
-    ["Just a moment, please.", "Einen Moment, bitte."],
+  { t: "Wünsche & Gefühle", items: [
+    ["Could I ask you something?", "Darf ich Sie etwas fragen?"],
+    ["Do you mind if I open the window?", "Stört es Sie, wenn ich das Fenster öffne?"],
+    ["I'd prefer something quieter.", "Ich hätte lieber etwas Ruhigeres."],
+    ["Let me think.", "Lassen Sie mich kurz nachdenken."],
+    ["I'm looking forward to the trip.", "Ich freue mich auf die Reise."],
+    ["I'm a bit tired.", "Ich bin ein bisschen müde."],
+    ["I'm really happy to be here.", "Ich bin wirklich froh, hier zu sein."],
   ]},
   { t: "Gespräch", dialog: "gangway" },
 ]},
@@ -708,17 +709,18 @@ const UNITS = [
 // lines: [Sprecher (0/1), englisch, deutsch] – qs: [Frage, [richtig, falsch, falsch]]
 const DIALOGS = {
   gangway: { title: "An der Gangway", icon: "👋", who: ["Crew", "Du"], lines: [
-    [0, "Good morning! How are you today?", "Guten Morgen! Wie geht es Ihnen heute?"],
-    [1, "Good morning! I'm fine, thank you. Sorry, I speak a little English.", "Guten Morgen! Mir geht's gut, danke. Entschuldigung, ich spreche ein bisschen Englisch."],
-    [0, "No problem! Can I see your cruise card, please?", "Kein Problem! Kann ich bitte Ihre Bordkarte sehen?"],
-    [1, "Sorry, can you repeat that, please?", "Entschuldigung, können Sie das bitte wiederholen?"],
-    [0, "Your cruise card, please.", "Ihre Bordkarte, bitte."],
-    [1, "Ah, yes. Here you are.", "Ah, ja. Bitte schön."],
-    [0, "Thank you very much. Have a nice day!", "Vielen Dank. Einen schönen Tag!"],
-    [1, "Thank you, you too!", "Danke, Ihnen auch!"],
+    [0, "Good morning, madam! Welcome on board. Could I see your cruise card, please?", "Guten Morgen! Willkommen an Bord. Könnte ich bitte Ihre Bordkarte sehen?"],
+    [1, "Sorry, I didn't catch that. Could you say that again, please?", "Entschuldigung, das habe ich nicht mitbekommen. Könnten Sie das bitte noch einmal sagen?"],
+    [0, "Of course. Your cruise card, please. It's the blue card with your name on it.", "Natürlich. Ihre Bordkarte, bitte. Das ist die blaue Karte mit Ihrem Namen darauf."],
+    [1, "Ah, I see. Here you are. Sorry, my English is not very good.", "Ah, verstehe. Bitte schön. Entschuldigung, mein Englisch ist nicht sehr gut."],
+    [0, "Don't worry, your English is fine! Is this your first cruise?", "Keine Sorge, Ihr Englisch ist gut! Ist das Ihre erste Kreuzfahrt?"],
+    [1, "Yes, it is. I'm really looking forward to the trip.", "Ja. Ich freue mich wirklich auf die Reise."],
+    [0, "Wonderful! If you need anything, Guest Services is on deck five.", "Wunderbar! Wenn Sie etwas brauchen: Der Gästeservice ist auf Deck fünf."],
+    [1, "Thank you so much for your help. You're very kind.", "Vielen Dank für Ihre Hilfe. Sie sind sehr freundlich."],
   ], qs: [
     ["Was möchte die Crew sehen?", ["Die Bordkarte", "Den Reisepass", "Das Ticket fürs Restaurant"]],
-    ["Was sagt sie, als sie etwas nicht versteht?", ["Can you repeat that, please?", "Here you are.", "Have a nice day!"]],
+    ["Welche Farbe hat die Karte?", ["Blau", "Weiß", "Rot"]],
+    ["Wo ist der Gästeservice?", ["Auf Deck 5", "Auf Deck 3", "Neben dem Pool"]],
   ]},
   market: { title: "Auf dem Markt", icon: "🧺", who: ["Verkäufer", "Du"], lines: [
     [0, "Hello! Can I help you?", "Hallo! Kann ich Ihnen helfen?"],
@@ -925,6 +927,107 @@ const TIPS = [
   ["💡", "Trinkgeld", "Oft stehen schon 10 % Service auf der Rechnung. Extra Trinkgeld ist kein Muss."],
 ];
 
+// ===== Oberflächen-Texte / Тексты интерфейса =====
+const I18N = {
+de: {
+  key: "ahoy-english-v1", startBubble: "START",
+  native: "🇩🇪 ",
+  tabs: ["Lernen", "Spickzettel", "Hören", "Profil"],
+  listenAria: "anhören",
+  check: "Prüfen", cont: "Weiter", toQuestions: "Weiter zu den Fragen",
+  praise: ["Super!", "Richtig!", "Klasse!", "Sehr gut!", "Perfekt!", "Weiter so!", "Toll gemacht!"],
+  wrongTitle: "Leider falsch", correctIs: "Richtig ist:",
+  matchErrs: n => `${n} Fehlversuch${n > 1 ? "e" : ""} – passt schon! 😊`, allPairs: "Alle Paare gefunden!",
+  qMeaning: "Was bedeutet das?", qHowEnglish: "Wie sagt man das auf Englisch?", qHear: "Was hörst du?",
+  qGap: "Ergänze den Satz", qPairs: "Finde die Paare", tapPair: "Tippe ein Paar an",
+  qTranslate: "Übersetze diesen Satz", qTypeHeard: "Tippe, was du hörst",
+  badgeNew: "NEU", badgeDialog: "GESPRÄCH", listenCarefully: "Hör gut zu! Gleich kommen Fragen dazu.",
+  play: "▶ Anhören", slow: "🐢 Langsam", showNative: "Deutsch zeigen",
+  question: (i, n) => `FRAGE ${i} VON ${n}`, replay: "🔊 Nochmal anhören", showText: "📄 Text zeigen",
+  quitTitle: "Lektion abbrechen?", quitText: "Dein Fortschritt in dieser Lektion geht verloren.", keepLearning: "Weiterlernen", quit: "Abbrechen",
+  doneLesson: "Lektion geschafft!", donePractice: "Übung geschafft!",
+  resXP: "XP", resRight: "Richtig", resStreak: "Streak",
+  goalReached: "🎯 <b>Tagesziel erreicht!</b> Super gemacht!", noMistakes: "Keine Fehler – +5 Bonus-XP! ⭐",
+  noDateT: "Englisch für die Kreuzfahrt", noDateS: "Tipp: Trag im Profil dein Abfahrtsdatum ein!",
+  daysLeft: n => `Noch ${n} ${n === 1 ? "Tag" : "Tage"}`, daysSub: "bis es nach Singapur geht!",
+  todayT: "Heute geht's los!", todayS: "Gute Reise – you can do it!",
+  afterT: "Have a great trip!", afterS: "Gute Reise und viel Spaß!",
+  install: `<b>📲 Als App speichern:</b><br>Unten auf <b>Teilen</b> <span style="font-size:20px">⎙</span> tippen → <b>„Zum Home-Bildschirm“</b>. Danach immer über das App-Symbol öffnen, dann bleibt dein Fortschritt erhalten.`,
+  practice: "💪 Üben", practiceMistakes: " (Fehler & Wiederholung)", practiceRepeat: " (Wiederholung)",
+  unit: "Einheit",
+  allDone: `🏆 <b>Alles geschafft!</b><br>Jetzt am besten täglich „Üben“ und im Tab „Hören“ die Gespräche wiederholen.`,
+  lockedT: "🔒 Noch gesperrt", lockedS: "Schaff erst die Lektionen davor – dann geht's hier weiter!", ok: "Okay",
+  again: "Nochmal üben", start: "Los geht's!", doneMark: " · ✓ geschafft",
+  bookT: "📖 Spickzettel", searchPh: "Suchen (deutsch oder englisch) …", tipsT: "Reise-Tipps", nothing: "Nichts gefunden 🤔",
+  back: "‹ Zurück", playAll: "▶ Abspielen", langEn: "Englisch", langNative: "Deutsch",
+  tapTip: "Tipp: Auf einen Satz tippen = nur diesen Satz anhören.", understood: "Verstanden? 🤔",
+  listenT: "🎧 Hören", listenS: "Gespräche und Durchsagen zum Anhören – so oft du willst.",
+  announcements: "📢 Durchsagen an Bord", dialogs: "💬 Gespräche", meta: (l, q) => `${l} Sätze · ${q} Fragen`,
+  profileT: "👤 Profil", stStreak: "Tage am Stück", stXP: "XP gesamt", stLessons: "Lektionen", stToday: "XP heute",
+  week: "Diese Woche", total: "Gesamtfortschritt", settings: "⚙️ Einstellungen",
+  departure: "🚢 Abfahrt", goal: "🎯 Tagesziel", tempo: "🗣️ Tempo", normal: "Normal", slowLbl: "Langsam",
+  voice: "🔊 Stimme", standard: "Standard", sounds: "🔔 Töne", on: "An", off: "Aus", testVoice: "🔊 Stimme testen",
+  help: `<b>💡 Hilfe</b><br>
+      • <b>Kein Ton?</b> Den Stumm-Schalter an der Seite vom iPhone prüfen und lauter machen.<br>
+      • Tagesziel 2× = etwa 2 Lektionen ≈ 10 Minuten.<br>
+      • Läuft auch ohne Internet (z. B. auf See), wenn die App einmal geöffnet war.<br>
+      • Bessere Stimmen: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → z. B. „Daniel (Erweitert)“ laden.`,
+  reset: "Fortschritt zurücksetzen", resetT: "Wirklich zurücksetzen?", resetS: "Alle Lektionen, XP und der Streak werden gelöscht.",
+  resetNo: "Nein, behalten", resetYes: "Ja, alles löschen", footer: "Ahoy! Englisch · mit ❤️ gemacht",
+  weekdays: "SoMoDiMiDoFrSa",
+},
+ru: {
+  key: "ahoy-english-ru-v1", startBubble: "СТАРТ",
+  native: "",
+  tabs: ["Учиться", "Шпаргалка", "Слушать", "Профиль"],
+  listenAria: "прослушать",
+  check: "Проверить", cont: "Дальше", toQuestions: "К вопросам",
+  praise: ["Супер!", "Верно!", "Отлично!", "Очень хорошо!", "Идеально!", "Так держать!", "Молодец!"],
+  wrongTitle: "Неверно", correctIs: "Правильный ответ:",
+  matchErrs: n => `Ошибок: ${n} — ничего страшного! 😊`, allPairs: "Все пары найдены!",
+  qMeaning: "Что это значит?", qHowEnglish: "Как сказать по-английски?", qHear: "Что вы слышите?",
+  qGap: "Вставьте слово", qPairs: "Найдите пары", tapPair: "Выберите пару",
+  qTranslate: "Переведите предложение", qTypeHeard: "Соберите, что услышали",
+  badgeNew: "НОВОЕ", badgeDialog: "ДИАЛОГ", listenCarefully: "Слушайте внимательно! Потом будут вопросы.",
+  play: "▶ Слушать", slow: "🐢 Медленно", showNative: "Показать перевод",
+  question: (i, n) => `ВОПРОС ${i} ИЗ ${n}`, replay: "🔊 Послушать ещё раз", showText: "📄 Показать текст",
+  quitTitle: "Прервать урок?", quitText: "Прогресс этого урока не сохранится.", keepLearning: "Продолжить", quit: "Прервать",
+  doneLesson: "Урок пройден!", donePractice: "Тренировка пройдена!",
+  resXP: "XP", resRight: "Верно", resStreak: "Серия",
+  goalReached: "🎯 <b>Цель дня выполнена!</b> Отличная работа!", noMistakes: "Без ошибок — +5 бонусных XP! ⭐",
+  noDateT: "Английский для круиза", noDateS: "Совет: укажите дату отправления в профиле!",
+  daysLeft: n => { const m = n % 10, h = n % 100; const w = (m === 1 && h !== 11) ? "день" : (m >= 2 && m <= 4 && (h < 12 || h > 14)) ? "дня" : "дней"; return `Осталось ${n} ${w}`; },
+  daysSub: "до поездки в Сингапур!",
+  todayT: "Сегодня в путь!", todayS: "Счастливого пути — you can do it!",
+  afterT: "Have a great trip!", afterS: "Счастливого пути и хорошего отдыха!",
+  install: `<b>📲 Сохранить как приложение:</b><br>Внизу нажмите <b>«Поделиться»</b> <span style="font-size:20px">⎙</span> → <b>«На экран „Домой“»</b>. Потом всегда открывайте через этот значок — так прогресс сохранится.`,
+  practice: "💪 Тренировка", practiceMistakes: " (ошибки и повторение)", practiceRepeat: " (повторение)",
+  unit: "Раздел",
+  allDone: `🏆 <b>Всё пройдено!</b><br>Теперь лучше каждый день делать «Тренировку» и повторять диалоги во вкладке «Слушать».`,
+  lockedT: "🔒 Пока закрыто", lockedS: "Сначала пройдите предыдущие уроки — тогда откроется этот!", ok: "Хорошо",
+  again: "Повторить", start: "Начать!", doneMark: " · ✓ пройдено",
+  bookT: "📖 Шпаргалка", searchPh: "Поиск (по-русски или по-английски) …", tipsT: "Советы в поездку", nothing: "Ничего не найдено 🤔",
+  back: "‹ Назад", playAll: "▶ Воспроизвести", langEn: "Английский", langNative: "Перевод",
+  tapTip: "Совет: нажмите на фразу, чтобы прослушать только её.", understood: "Всё поняли? 🤔",
+  listenT: "🎧 Слушать", listenS: "Диалоги и объявления — слушайте сколько угодно.",
+  announcements: "📢 Объявления на борту", dialogs: "💬 Диалоги",
+  meta: (l, q) => `Фраз: ${l} · Вопросов: ${q}`,
+  profileT: "👤 Профиль", stStreak: "дней подряд", stXP: "XP всего", stLessons: "уроков", stToday: "XP сегодня",
+  week: "Эта неделя", total: "Общий прогресс", settings: "⚙️ Настройки",
+  departure: "🚢 Круиз", goal: "🎯 Цель дня", tempo: "🗣️ Темп", normal: "Обычный", slowLbl: "Медленно",
+  voice: "🔊 Голос", standard: "Стандарт", sounds: "🔔 Звуки", on: "Вкл", off: "Выкл", testVoice: "🔊 Проверить голос",
+  help: `<b>💡 Помощь</b><br>
+      • <b>Нет звука?</b> Проверьте переключатель беззвучного режима сбоку на iPhone и прибавьте громкость.<br>
+      • Цель дня 2× = примерно 2 урока ≈ 10 минут.<br>
+      • Работает и без интернета (например, в море), если приложение уже хоть раз открывали.<br>
+      • Голоса получше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский → например, загрузить «Daniel (улучшенный)».`,
+  reset: "Сбросить прогресс", resetT: "Точно сбросить?", resetS: "Все уроки, XP и серия будут удалены.",
+  resetNo: "Нет, оставить", resetYes: "Да, удалить всё", footer: "Ahoy! English · сделано с ❤️",
+  weekdays: "ВсПнВтСрЧтПтСб",
+},
+};
+const T = I18N[LANG];
+
 </script>
 <script>
 // ===== Ahoy! Englisch – App-Logik =====
@@ -936,7 +1039,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const short = de => de.replace(/\s*\(.*?\)/g, "").trim();
 const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?¿¡"“”„…]/g, "").replace(/\s+/g, " ").trim();
 const words = en => en.split(" ").map(w => w.replace(/[.,!?…]/g, "")).filter(Boolean);
-const PROPER = /^(I|I'm|I'd|I'll|Singapore|Germany|German|English|MRT|Australia|Anna|Guest|Services|OK|Kuala|Lumpur|US|Bangkok|Penang|Langkawi|Vietnam|Thailand|Malaysia)$/;
+const PROPER = /^(I|I'm|I'd|I'll|Singapore|Germany|German|English|MRT|Australia|Russian|Anna|Guest|Services|OK|Kuala|Lumpur|US|Bangkok|Penang|Langkawi|Vietnam|Thailand|Malaysia)$/;
 const tcase = (w, i) => (i === 0 && !PROPER.test(w)) ? w.charAt(0).toLowerCase() + w.slice(1) : w;
 const STOP = new Set("the a an to is it i you please me my at in on of for this that do can we are be and or your it's i'm what how".split(" "));
 
@@ -953,7 +1056,7 @@ UNITS.forEach((u, ui) => u.lessons.forEach((l, li) => {
 const unitItems = u => LESSONS.filter(L => L.u === u).flatMap(L => L.items);
 
 // ---------- Speicher ----------
-const KEY = "ahoy-english-v1";
+const KEY = T.key;
 const DEF = { done: {}, xp: 0, streak: 0, last: "", days: {}, wrong: {}, installHidden: false,
   settings: { voice: "", slow: false, departure: "2027-02-02", sound: true, goal: 20 } };
 let S = load();
@@ -998,18 +1101,33 @@ function voiceList() {
   return i > 0 ? [VOICES[i], ...VOICES.filter((_, j) => j !== i)] : VOICES;
 }
 function sayText(t) { return t.replace(/…/g, "").replace(/\bam\b/g, "a.m.").replace(/\bpm\b/g, "p.m."); }
+// Langsam: Satz in kleine Stücke teilen (iPhone ignoriert das Tempo oft) + Tempo drosseln
+function chunks(text, n) {
+  const parts = text.match(/[^,.!?;:]+[,.!?;:]*/g) || [text];
+  const out = [];
+  parts.forEach(p => { const w = p.trim().split(/\s+/).filter(Boolean);
+    for (let i = 0; i < w.length; i += n) out.push(w.slice(i, i + n).join(" ")); });
+  return out.length ? out : [text];
+}
 function speak(text, o = {}) {
   if (!HAS_TTS || !text) return;
   if (!o.queue) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(sayText(text));
+  const turtle = !!o.slow, slowSet = S.settings.slow;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const rate = turtle ? (ios ? 0.35 : 0.55) : slowSet ? (ios ? 0.5 : 0.7) : 0.92;
+  const t = sayText(text);
+  const pieces = turtle ? chunks(t, 2) : slowSet ? chunks(t, 4) : [t];
   const list = voiceList(); const n = o.voice || 0;
   const v = list.length ? list[n % list.length] : null;
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-  if (n > 0 && list.length < 2) u.pitch = 1.25;
-  u.rate = o.slow ? 0.6 : (S.settings.slow ? 0.75 : 0.92);
-  if (o.onstart) u.onstart = o.onstart;
-  if (o.onend) u.onend = o.onend;
-  speechSynthesis.speak(u);
+  pieces.forEach((piece, i) => {
+    const u = new SpeechSynthesisUtterance(piece);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    if (n > 0 && list.length < 2) u.pitch = 1.25;
+    u.rate = rate;
+    if (i === 0 && o.onstart) u.onstart = o.onstart;
+    if (i === pieces.length - 1 && o.onend) u.onend = o.onend;
+    speechSynthesis.speak(u);
+  });
 }
 function stopSpeak() { if (HAS_TTS) speechSynthesis.cancel(); }
 function playDialog(id, slow, box) {
@@ -1043,7 +1161,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-say]"); if (!b) return;
   e.stopPropagation(); speak(b.dataset.say, { slow: b.dataset.slow === "1" });
 }, true);
-const spk = (text, slow) => `<button class="spk${slow ? " slow" : ""}" data-say="${esc(text)}"${slow ? ' data-slow="1"' : ""} aria-label="anhören">${slow ? "🐢" : "🔊"}</button>`;
+const spk = (text, slow) => `<button class="spk${slow ? " slow" : ""}" data-say="${esc(text)}"${slow ? ' data-slow="1"' : ""} aria-label="${T.listenAria}">${slow ? "🐢" : "🔊"}</button>`;
 
 // ---------- Übungen erzeugen ----------
 function distract(item, field, n) {
@@ -1113,18 +1231,18 @@ function next() {
   updateBar();
   RENDER[R.cur.t](R.cur);
 }
-function footCheck(label = "Prüfen") {
+function footCheck(label = T.check) {
   const f = LF(); f.className = "lfoot";
   f.innerHTML = `<div class="inner"><button class="btn" id="chk" disabled>${label}</button></div>`;
   $("#chk").onclick = doCheck;
 }
 const canCheck = b => { const c = $("#chk"); if (c) c.disabled = !b; };
-function footNext(label = "Weiter") {
+function footNext(label = T.cont) {
   const f = LF(); f.className = "lfoot";
   f.innerHTML = `<div class="inner"><button class="btn" id="chk">${label}</button></div>`;
   $("#chk").onclick = () => { R.solved++; R.cur = null; next(); };
 }
-const PRAISE = ["Super!", "Richtig!", "Klasse!", "Sehr gut!", "Perfekt!", "Weiter so!", "Toll gemacht!"];
+const PRAISE = T.praise;
 function doCheck() {
   const res = R.check(); if (!res) return;
   const it = R.cur.item;
@@ -1140,15 +1258,15 @@ function doCheck() {
   $$("#lesson .lbody button").forEach(b => { if (!b.dataset.say) b.disabled = true; });
   if (res.say) setTimeout(() => speak(res.say), res.ok ? 350 : 500);
   const f = LF(); f.className = "lfoot " + (res.ok ? "ok" : "bad");
-  f.innerHTML = `<div class="inner"><div class="fb-title">${res.ok ? "✅ " + pick(PRAISE) : "❌ Leider falsch"}</div>
-    ${res.ok ? (res.extra ? `<div class="fb-text">${res.extra}</div>` : "") : `<div class="fb-text">Richtig ist:<br><b>${esc(res.correct)}</b>${res.extra ? "<br>" + res.extra : ""}</div>`}
-    <button class="btn ${res.ok ? "ok" : "bad"}" id="go">Weiter</button></div>`;
+  f.innerHTML = `<div class="inner"><div class="fb-title">${res.ok ? "✅ " + pick(PRAISE) : "❌ " + T.wrongTitle}</div>
+    ${res.ok ? (res.extra ? `<div class="fb-text">${res.extra}</div>` : "") : `<div class="fb-text">${T.correctIs}<br><b>${esc(res.correct)}</b>${res.extra ? "<br>" + res.extra : ""}</div>`}
+    <button class="btn ${res.ok ? "ok" : "bad"}" id="go">${T.cont}</button></div>`;
   $("#go").onclick = () => { R.cur = null; next(); };
 }
 
 const RENDER = {
   intro({ item: it }) {
-    LB().innerHTML = `<div class="intro"><span class="badge">NEU</span>
+    LB().innerHTML = `<div class="intro"><span class="badge">${T.badgeNew}</span>
       <div class="listen-row" style="margin:14px 0 6px">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>
       <div class="en">${esc(it.en)}</div><div class="de">${esc(it.de)}</div>
       ${it.hint ? `<div class="hint">💡 ${esc(it.hint)}</div>` : ""}</div>`;
@@ -1158,8 +1276,8 @@ const RENDER = {
     const en2de = dir === "en2de", n = it.phrase ? 2 : 3;
     const right = en2de ? short(it.de) : it.en;
     const opts = shuffle([right, ...distract(it, en2de ? "de" : "en", n)]);
-    LB().innerHTML = `<div class="qtitle">${en2de ? "Was bedeutet das?" : "Wie sagt man das auf Englisch?"}</div>
-      <div class="prompt">${en2de ? spk(it.en) : ""}<div class="txt">${en2de ? "" : "🇩🇪 "}${esc(en2de ? it.en : it.de)}</div></div>
+    LB().innerHTML = `<div class="qtitle">${en2de ? T.qMeaning : T.qHowEnglish}</div>
+      <div class="prompt">${en2de ? spk(it.en) : ""}<div class="txt">${en2de ? "" : T.native}${esc(en2de ? it.en : it.de)}</div></div>
       <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>`;
     let sel = null;
     $$(".choice", LB()).forEach((b, i) => b.onclick = () => {
@@ -1169,17 +1287,17 @@ const RENDER = {
     if (en2de) speak(it.en);
     footCheck();
     R.check = () => { const ok = sel === right; markChoices(right, sel);
-      return { ok, correct: right, say: en2de ? null : it.en, extra: en2de ? "" : `🇩🇪 ${esc(it.de)}` }; };
+      return { ok, correct: right, say: en2de ? null : it.en, extra: en2de ? "" : T.native + esc(it.de) }; };
   },
   listen({ item: it }) {
     const opts = shuffle([it.en, ...distract(it, "en", it.phrase ? 2 : 3)]);
-    LB().innerHTML = `<div class="qtitle">Was hörst du?</div>
+    LB().innerHTML = `<div class="qtitle">${T.qHear}</div>
       <div class="listen-row">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>
       <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>`;
     let sel = null;
     $$(".choice", LB()).forEach((b, i) => b.onclick = () => { $$(".choice", LB()).forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = opts[i]; canCheck(true); });
     speak(it.en); footCheck();
-    R.check = () => { const ok = sel === it.en; markChoices(it.en, sel); return { ok, correct: it.en, extra: `🇩🇪 ${esc(it.de)}` }; };
+    R.check = () => { const ok = sel === it.en; markChoices(it.en, sel); return { ok, correct: it.en, extra: T.native + esc(it.de) }; };
   },
   build(ex) { buildEx(ex, false); },
   lbuild(ex) { buildEx(ex, true); },
@@ -1192,9 +1310,9 @@ const RENDER = {
       .filter(w => !STOP.has(w) && w.length > 2 && w !== right.toLowerCase() && !ws.map(x => x.toLowerCase()).includes(w));
     const opts = shuffle([right, ...shuffle(pool).slice(0, 2).map(w => PROPER.test(right) ? w.charAt(0).toUpperCase() + w.slice(1) : w)]);
     const parts = it.en.split(" ");
-    LB().innerHTML = `<div class="qtitle">Ergänze den Satz</div>
+    LB().innerHTML = `<div class="qtitle">${T.qGap}</div>
       <div class="gap-sent">${parts.map((p, i) => i === gi ? p.replace(/[^.,!?]+/, '<span class="blank">&nbsp;</span>') : esc(p)).join(" ")}</div>
-      <div class="sub">🇩🇪 ${esc(it.de)}</div>
+      <div class="sub">${T.native}${esc(it.de)}</div>
       <div class="bank">${opts.map(o => `<button class="tile">${esc(o)}</button>`).join("")}</div>`;
     let sel = null;
     $$(".bank .tile", LB()).forEach((b, i) => b.onclick = () => { sel = opts[i]; $(".blank", LB()).textContent = sel; canCheck(true); });
@@ -1203,10 +1321,10 @@ const RENDER = {
   },
   match({ items }) {
     const L = shuffle(items), Rr = shuffle(items);
-    LB().innerHTML = `<div class="qtitle">Finde die Paare</div><div class="pairs">${L.map((x, i) =>
+    LB().innerHTML = `<div class="qtitle">${T.qPairs}</div><div class="pairs">${L.map((x, i) =>
       `<button class="pair" data-side="l" data-id="${x.id}">${esc(x.en)}</button><button class="pair" data-side="r" data-id="${Rr[i].id}">${esc(short(Rr[i].de))}</button>`).join("")}</div>`;
     let sl = null, sr = null, left = items.length, errs = 0;
-    const f = LF(); f.className = "lfoot"; f.innerHTML = `<div class="inner"><button class="btn" disabled>Tippe ein Paar an</button></div>`;
+    const f = LF(); f.className = "lfoot"; f.innerHTML = `<div class="inner"><button class="btn" disabled>${T.tapPair}</button></div>`;
     $$(".pair", LB()).forEach(b => b.onclick = () => {
       if (b.dataset.side === "l") { speak(ITEMS[b.dataset.id].en); sl = b; } else sr = b;
       $$(`.pair[data-side=${b.dataset.side}]`, LB()).forEach(x => x.classList.remove("sel")); b.classList.add("sel");
@@ -1214,7 +1332,7 @@ const RENDER = {
         const a = sl, c = sr; sl = sr = null;
         if (a.dataset.id === c.dataset.id) {
           a.classList.remove("sel"); c.classList.remove("sel"); a.classList.add("gone"); c.classList.add("gone"); left--;
-          if (!left) { R.check = () => ({ ok: true, extra: errs ? `${errs} Fehlversuch${errs > 1 ? "e" : ""} – passt schon! 😊` : "Alle Paare gefunden!" }); R.cur.item = null; doCheck(); }
+          if (!left) { R.check = () => ({ ok: true, extra: errs ? T.matchErrs(errs) : T.allPairs }); R.cur.item = null; doCheck(); }
         } else {
           errs++; S.wrong[a.dataset.id] = (S.wrong[a.dataset.id] || 0) + 1; save(); beep(false);
           [a, c].forEach(x => { x.classList.remove("sel"); x.classList.add("err"); setTimeout(() => x.classList.remove("err"), 350); });
@@ -1224,22 +1342,22 @@ const RENDER = {
   },
   dialog({ d }) {
     const D = DIALOGS[d];
-    LB().innerHTML = `<span class="badge">GESPRÄCH</span><div class="qtitle">${D.icon} ${esc(D.title)}</div>
-      <div class="sub">Hör gut zu! Gleich kommen Fragen dazu.</div>
-      <div class="ctrl"><button class="btn small" id="pl">▶ Anhören</button><button class="btn small ghost" id="ps">🐢 Langsam</button></div>
-      <div class="toggle"><button id="tde">Deutsch zeigen</button></div>
+    LB().innerHTML = `<span class="badge">${T.badgeDialog}</span><div class="qtitle">${D.icon} ${esc(D.title)}</div>
+      <div class="sub">${T.listenCarefully}</div>
+      <div class="ctrl"><button class="btn small" id="pl">${T.play}</button><button class="btn small ghost" id="ps">${T.slow}</button></div>
+      <div class="toggle"><button id="tde">${T.showNative}</button></div>
       ${dialogHTML(D, true)}`;
     const box = $(".dlg", LB());
     $("#pl").onclick = () => playDialog(d, false, box);
     $("#ps").onclick = () => playDialog(d, true, box);
     $("#tde").onclick = e => { box.classList.toggle("hide-de"); e.target.classList.toggle("on"); };
     playDialog(d, false, box);
-    footNext("Weiter zu den Fragen");
+    footNext(T.toQuestions);
   },
   dq({ d, qi }) {
     const D = DIALOGS[d], [q, opts0] = D.qs[qi], right = opts0[0], opts = shuffle(opts0);
-    LB().innerHTML = `<span class="badge">FRAGE ${qi + 1} VON ${D.qs.length}</span><div class="qtitle">${esc(q)}</div>
-      <div class="ctrl"><button class="btn small ghost" id="pl">🔊 Nochmal anhören</button><button class="btn small ghost" id="tx">📄 Text zeigen</button></div>
+    LB().innerHTML = `<span class="badge">${T.question(qi + 1, D.qs.length)}</span><div class="qtitle">${esc(q)}</div>
+      <div class="ctrl"><button class="btn small ghost" id="pl">${T.replay}</button><button class="btn small ghost" id="tx">${T.showText}</button></div>
       <div id="txt" class="hidden">${dialogHTML(D, true)}</div>
       <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>`;
     $("#pl").onclick = () => playDialog(d, false, $("#txt .dlg"));
@@ -1263,9 +1381,9 @@ function buildEx(ex, listen) {
   const extra = shuffle([...new Set(unitItems(it.u).filter(x => x.id !== it.id).flatMap(x => words(x.en)).map(w => PROPER.test(w) ? w : w.toLowerCase()))]
     .filter(w => !ownWords.has(w.toLowerCase()))).slice(0, Math.min(4, 2 + Math.floor(target.length / 4)));
   const tiles = shuffle([...target, ...extra]);
-  LB().innerHTML = `<div class="qtitle">${listen ? "Tippe, was du hörst" : "Übersetze diesen Satz"}</div>
+  LB().innerHTML = `<div class="qtitle">${listen ? T.qTypeHeard : T.qTranslate}</div>
     ${listen ? `<div class="listen-row" style="margin:6px 0 16px">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>`
-             : `<div class="prompt"><div class="txt">🇩🇪 ${esc(it.de)}</div></div>`}
+             : `<div class="prompt"><div class="txt">${T.native}${esc(it.de)}</div></div>`}
     <div class="answer-area"></div>
     <div class="bank">${tiles.map((w, i) => `<button class="tile" data-i="${i}">${esc(w)}</button>`).join("")}</div>`;
   const area = $(".answer-area", LB()); const chosen = [];
@@ -1280,13 +1398,13 @@ function buildEx(ex, listen) {
   footCheck();
   R.check = () => {
     const ok = norm(chosen.map(i => tiles[i]).join(" ")) === norm(target.join(" "));
-    return { ok, correct: it.en, say: it.en, extra: listen ? `🇩🇪 ${esc(it.de)}` : "" };
+    return { ok, correct: it.en, say: it.en, extra: listen ? T.native + esc(it.de) : "" };
   };
 }
 
 function askQuit() {
-  sheet(`<h3>Lektion abbrechen?</h3><p>Dein Fortschritt in dieser Lektion geht verloren.</p>
-    <button class="btn" id="stay">Weiterlernen</button><button class="btn ghost" id="quit">Abbrechen</button>`, s => {
+  sheet(`<h3>${T.quitTitle}</h3><p>${T.quitText}</p>
+    <button class="btn" id="stay">${T.keepLearning}</button><button class="btn ghost" id="quit">${T.quit}</button>`, s => {
     $("#stay", s).onclick = closeSheet;
     $("#quit", s).onclick = () => { closeSheet(); endRun(); };
   });
@@ -1301,15 +1419,15 @@ function finish() {
   const acc = Math.round(100 * R.right / Math.max(1, R.right + R.wrong));
   const goalNow = before < goal && xpToday() >= goal;
   LB().innerHTML = `<div class="done-screen"><div class="big">${acc === 100 ? "🏆" : "🎉"}</div>
-    <h2>${R.meta.practice ? "Übung geschafft!" : "Lektion geschafft!"}</h2>
-    <div class="res"><div style="border-color:var(--gold)"><small style="background:var(--gold)">XP</small><b>+${xp}</b></div>
-    <div style="border-color:var(--ok)"><small style="background:var(--ok)">Richtig</small><b>${acc}%</b></div>
-    <div style="border-color:#ea580c"><small style="background:#ea580c">Streak</small><b>🔥 ${streakNow()}</b></div></div>
-    ${goalNow ? `<div class="card" style="margin-top:16px;border-color:var(--gold)">🎯 <b>Tagesziel erreicht!</b> Super gemacht!</div>` : ""}
-    ${R.wrong === 0 && !R.meta.practice ? `<p class="sub" style="margin-top:14px">Keine Fehler – +5 Bonus-XP! ⭐</p>` : ""}</div>`;
+    <h2>${R.meta.practice ? T.donePractice : T.doneLesson}</h2>
+    <div class="res"><div style="border-color:var(--gold)"><small style="background:var(--gold)">${T.resXP}</small><b>+${xp}</b></div>
+    <div style="border-color:var(--ok)"><small style="background:var(--ok)">${T.resRight}</small><b>${acc}%</b></div>
+    <div style="border-color:#ea580c"><small style="background:#ea580c">${T.resStreak}</small><b>🔥 ${streakNow()}</b></div></div>
+    ${goalNow ? `<div class="card" style="margin-top:16px;border-color:var(--gold)">${T.goalReached}</div>` : ""}
+    ${R.wrong === 0 && !R.meta.practice ? `<p class="sub" style="margin-top:14px">${T.noMistakes}</p>` : ""}</div>`;
   beep(true);
   const f = LF(); f.className = "lfoot";
-  f.innerHTML = `<div class="inner"><button class="btn" id="chk">Weiter</button></div>`;
+  f.innerHTML = `<div class="inner"><button class="btn" id="chk">${T.cont}</button></div>`;
   $("#chk").onclick = endRun;
 }
 
@@ -1336,13 +1454,13 @@ function topbar() {
 }
 function countdown() {
   const dep = S.settings.departure;
-  if (!dep) return `<div class="banner"><div class="big">🚢</div><div><b>Englisch für die Kreuzfahrt</b><br><span style="font-size:15px">Tipp: Trag im Profil dein Abfahrtsdatum ein!</span></div></div>`;
+  if (!dep) return `<div class="banner"><div class="big">🚢</div><div><b>${T.noDateT}</b><br><span style="font-size:15px">${T.noDateS}</span></div></div>`;
   const [y, m, d] = dep.split("-").map(Number);
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const days = Math.round((new Date(y, m - 1, d) - now) / 86400000);
-  if (days > 0) return `<div class="banner"><div class="big">🚢</div><div><b>Noch ${days} ${days === 1 ? "Tag" : "Tage"}</b><br><span style="font-size:15px">bis es nach Singapur geht!</span></div></div>`;
-  if (days === 0) return `<div class="banner"><div class="big">🎉</div><div><b>Heute geht's los!</b><br><span style="font-size:15px">Gute Reise – you can do it!</span></div></div>`;
-  return `<div class="banner"><div class="big">🌴</div><div><b>Have a great trip!</b><br><span style="font-size:15px">Gute Reise und viel Spaß!</span></div></div>`;
+  if (days > 0) return `<div class="banner"><div class="big">🚢</div><div><b>${T.daysLeft(days)}</b><br><span style="font-size:15px">${T.daysSub}</span></div></div>`;
+  if (days === 0) return `<div class="banner"><div class="big">🎉</div><div><b>${T.todayT}</b><br><span style="font-size:15px">${T.todayS}</span></div></div>`;
+  return `<div class="banner"><div class="big">🌴</div><div><b>${T.afterT}</b><br><span style="font-size:15px">${T.afterS}</span></div></div>`;
 }
 const OFFS = [0, 52, 78, 52, 0, -52, -78, -52];
 
@@ -1350,23 +1468,23 @@ function viewHome() {
   const cur = currentIdx(); let k = 0;
   let html = topbar() + countdown();
   if (isIOS && !standalone() && !S.installHidden)
-    html += `<div class="install"><button class="x" id="hideInst">✕</button><b>📲 Als App speichern:</b><br>Unten auf <b>Teilen</b> <span style="font-size:20px">⎙</span> tippen → <b>„Zum Home-Bildschirm“</b>. Danach immer über das App-Symbol öffnen, dann bleibt dein Fortschritt erhalten.</div>`;
+    html += `<div class="install"><button class="x" id="hideInst">✕</button>${T.install}</div>`;
   if (Object.keys(S.done).length)
-    html += `<button class="btn ghost" id="practice" style="margin-bottom:6px">💪 Üben${Object.keys(S.wrong).length ? " (Fehler & Wiederholung)" : " (Wiederholung)"}</button>`;
+    html += `<button class="btn ghost" id="practice" style="margin-bottom:6px">${T.practice}${Object.keys(S.wrong).length ? T.practiceMistakes : T.practiceRepeat}</button>`;
   UNITS.forEach((u, ui) => {
     const first = LESSONS.findIndex(L => L.u === ui);
     const lockU = !unlocked(first);
-    html += `<div class="unit-head${lockU ? " locked" : ""}" style="background:${u.color}"><div class="em">${u.emoji}</div><div><small>Einheit ${ui + 1}</small><b>${esc(u.title)}</b></div></div><div class="path">`;
+    html += `<div class="unit-head${lockU ? " locked" : ""}" style="background:${u.color}"><div class="em">${u.emoji}</div><div><small>${T.unit} ${ui + 1}</small><b>${esc(u.title)}</b></div></div><div class="path">`;
     LESSONS.filter(L => L.u === ui).forEach(L => {
       const i = L.idx, open = unlocked(i), done = !!S.done[L.key], isCur = i === cur;
       const icon = !open ? "🔒" : L.dialog ? "🎧" : done ? "★" : "★";
       html += `<div class="node-wrap" style="transform:translateX(${OFFS[k++ % OFFS.length]}px)">
-        ${isCur ? `<div class="start-bubble">START</div>` : ""}
+        ${isCur ? `<div class="start-bubble">${T.startBubble}</div>` : ""}
         <button class="node${open ? "" : " lock"}${done ? " done" : ""}${isCur ? " cur" : ""}" data-l="${i}" style="background:${u.color}">${icon}<span class="lbl">${esc(L.title)}</span></button></div>`;
     });
     html += `</div>`;
   });
-  if (cur >= LESSONS.length) html += `<div class="card" style="text-align:center">🏆 <b>Alles geschafft!</b><br>Jetzt am besten täglich „Üben“ und im Tab „Hören“ die Gespräche wiederholen.</div>`;
+  if (cur >= LESSONS.length) html += `<div class="card" style="text-align:center">${T.allDone}</div>`;
   return html;
 }
 function bindHome(root) {
@@ -1374,18 +1492,18 @@ function bindHome(root) {
   const p = $("#practice", root); if (p) p.onclick = () => { const seq = genPractice(); if (seq) startRun(seq, { practice: true }); };
   $$(".node", root).forEach(b => b.onclick = () => {
     const L = LESSONS[+b.dataset.l];
-    if (!unlocked(L.idx)) return sheet(`<h3>🔒 Noch gesperrt</h3><p>Schaff erst die Lektionen davor – dann geht's hier weiter!</p><button class="btn" id="ok">Okay</button>`, s => $("#ok", s).onclick = closeSheet);
+    if (!unlocked(L.idx)) return sheet(`<h3>${T.lockedT}</h3><p>${T.lockedS}</p><button class="btn" id="ok">${T.ok}</button>`, s => $("#ok", s).onclick = closeSheet);
     const done = !!S.done[L.key];
-    sheet(`<h3>${L.dialog ? "🎧 " : ""}${esc(L.title)}</h3><p>Einheit ${L.u + 1} · ${esc(UNITS[L.u].title)}${done ? " · ✓ geschafft" : ""}</p>
-      <button class="btn" id="go">${done ? "Nochmal üben" : "Los geht's!"}</button>`, s => $("#go", s).onclick = () => { closeSheet(); startRun(genLesson(L), { lesson: L.key }); });
+    sheet(`<h3>${L.dialog ? "🎧 " : ""}${esc(L.title)}</h3><p>${T.unit} ${L.u + 1} · ${esc(UNITS[L.u].title)}${done ? T.doneMark : ""}</p>
+      <button class="btn" id="go">${done ? T.again : T.start}</button>`, s => $("#go", s).onclick = () => { closeSheet(); startRun(genLesson(L), { lesson: L.key }); });
   });
   if (!bindHome.scrolled) { bindHome.scrolled = true; const c = $(".node.cur", root); if (c && currentIdx() > 1) setTimeout(() => c.scrollIntoView({ block: "center" }), 50); }
 }
 
 function viewBook() {
-  let html = `<h1>📖 Spickzettel</h1><input class="search" id="q" type="search" placeholder="Suchen (deutsch oder englisch) …" autocomplete="off">
+  let html = `<h1>${T.bookT}</h1><input class="search" id="q" type="search" placeholder="${T.searchPh}" autocomplete="off">
     <div id="res"></div><div id="all">`;
-  html += `<details class="pb-unit"><summary><span style="font-size:24px">🌏</span> Reise-Tipps</summary>${TIPS.map(t =>
+  html += `<details class="pb-unit"><summary><span style="font-size:24px">🌏</span> ${T.tipsT}</summary>${TIPS.map(t =>
     `<div class="tip"><div class="e">${t[0]}</div><div><b>${esc(t[1])}</b><span>${esc(t[2])}</span></div></div>`).join("")}</details>`;
   UNITS.forEach((u, ui) => {
     html += `<details class="pb-unit"><summary><span style="font-size:24px">${u.emoji}</span> ${esc(u.title)}</summary>${unitItems(ui).map(rowHTML).join("")}</details>`;
@@ -1400,28 +1518,28 @@ function bindBook(root) {
     if (!v) { res.innerHTML = ""; all.classList.remove("hidden"); return; }
     const hits = Object.values(ITEMS).filter(it => norm(it.en).includes(v) || norm(it.de).includes(v));
     all.classList.add("hidden");
-    res.innerHTML = `<div class="pb-unit">${hits.length ? hits.map(rowHTML).join("") : `<div class="pb-row">Nichts gefunden 🤔</div>`}</div>`;
+    res.innerHTML = `<div class="pb-unit">${hits.length ? hits.map(rowHTML).join("") : `<div class="pb-row">${T.nothing}</div>`}</div>`;
   };
 }
 
 function viewListen() {
   if (LISTEN_OPEN) {
     const D = DIALOGS[LISTEN_OPEN];
-    return `<button class="btn ghost small" id="back" style="width:auto;margin-bottom:10px">‹ Zurück</button>
+    return `<button class="btn ghost small" id="back" style="width:auto;margin-bottom:10px">${T.back}</button>
       <h1>${D.icon} ${esc(D.title)}</h1>
-      <div class="ctrl"><button class="btn small" id="pl">▶ Abspielen</button><button class="btn small ghost" id="ps">🐢 Langsam</button></div>
-      <div class="toggle"><button id="ten" class="on">Englisch</button><button id="tde">Deutsch</button></div>
-      <p class="sub" style="font-size:15px;margin:-4px 0 8px">Tipp: Auf einen Satz tippen = nur diesen Satz anhören.</p>
+      <div class="ctrl"><button class="btn small" id="pl">${T.playAll}</button><button class="btn small ghost" id="ps">${T.slow}</button></div>
+      <div class="toggle"><button id="ten" class="on">${T.langEn}</button><button id="tde">${T.langNative}</button></div>
+      <p class="sub" style="font-size:15px;margin:-4px 0 8px">${T.tapTip}</p>
       ${dialogHTML(D, true)}
-      <h2>Verstanden? 🤔</h2>
+      <h2>${T.understood}</h2>
       ${D.qs.map(([q, o], qi) => `<div class="card qcard"><b>${esc(q)}</b><div class="choices" style="margin-top:10px" data-q="${qi}">${shuffle(o).map(x => `<button class="choice">${esc(x)}</button>`).join("")}</div></div>`).join("")}`;
   }
   const keys = LESSONS.filter(L => L.dialog).map(L => L.dialog);
   const extra = Object.keys(DIALOGS).filter(k => DIALOGS[k].extra);
-  const item = k => `<div class="card"><button class="dl-item" data-d="${k}"><div class="e">${DIALOGS[k].icon}</div><div><b>${esc(DIALOGS[k].title)}</b><small>${DIALOGS[k].lines.length} Sätze · ${DIALOGS[k].qs.length} Fragen</small></div></button></div>`;
-  return `<h1>🎧 Hören</h1><p class="sub">Gespräche und Durchsagen zum Anhören – so oft du willst.</p>
-    <h2>📢 Durchsagen an Bord</h2>${["captain", ...extra].map(item).join("")}
-    <h2>💬 Gespräche</h2>${keys.filter(k => k !== "captain").map(item).join("")}`;
+  const item = k => `<div class="card"><button class="dl-item" data-d="${k}"><div class="e">${DIALOGS[k].icon}</div><div><b>${esc(DIALOGS[k].title)}</b><small>${T.meta(DIALOGS[k].lines.length, DIALOGS[k].qs.length)}</small></div></button></div>`;
+  return `<h1>${T.listenT}</h1><p class="sub">${T.listenS}</p>
+    <h2>${T.announcements}</h2>${["captain", ...extra].map(item).join("")}
+    <h2>${T.dialogs}</h2>${keys.filter(k => k !== "captain").map(item).join("")}`;
 }
 function bindListen(root) {
   if (LISTEN_OPEN) {
@@ -1444,33 +1562,29 @@ function bindListen(root) {
 function viewMe() {
   const doneN = Object.keys(S.done).length;
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i);
-    return `<div><i>${S.days[dstr(d)] ? "🔥" : "⚪️"}</i>${"SoMoDiMiDoFrSa".substr(d.getDay() * 2, 2)}</div>`; }).join("");
+    return `<div><i>${S.days[dstr(d)] ? "🔥" : "⚪️"}</i>${T.weekdays.substr(d.getDay() * 2, 2)}</div>`; }).join("");
   const vs = voiceList();
-  return `<h1>👤 Profil</h1>
+  return `<h1>${T.profileT}</h1>
     <div class="stats">
-      <div class="card"><div class="e">🔥</div><div><b>${streakNow()}</b><small>Tage am Stück</small></div></div>
-      <div class="card"><div class="e">⭐</div><div><b>${S.xp}</b><small>XP gesamt</small></div></div>
-      <div class="card"><div class="e">📚</div><div><b>${doneN}/${LESSONS.length}</b><small>Lektionen</small></div></div>
-      <div class="card"><div class="e">🎯</div><div><b>${xpToday()}/${S.settings.goal}</b><small>XP heute</small></div></div>
+      <div class="card"><div class="e">🔥</div><div><b>${streakNow()}</b><small>${T.stStreak}</small></div></div>
+      <div class="card"><div class="e">⭐</div><div><b>${S.xp}</b><small>${T.stXP}</small></div></div>
+      <div class="card"><div class="e">📚</div><div><b>${doneN}/${LESSONS.length}</b><small>${T.stLessons}</small></div></div>
+      <div class="card"><div class="e">🎯</div><div><b>${xpToday()}/${S.settings.goal}</b><small>${T.stToday}</small></div></div>
     </div>
-    <div class="card"><b>Diese Woche</b><div class="week">${wk}</div>
-      <div class="goalbar"><div style="width:${100 * doneN / LESSONS.length}%"></div></div><small class="sub">Gesamtfortschritt</small></div>
-    <h2>⚙️ Einstellungen</h2>
+    <div class="card"><b>${T.week}</b><div class="week">${wk}</div>
+      <div class="goalbar"><div style="width:${100 * doneN / LESSONS.length}%"></div></div><small class="sub">${T.total}</small></div>
+    <h2>${T.settings}</h2>
     <div class="card">
-      <div class="set-row"><label for="dep">🚢 Abfahrt</label><input type="date" id="dep" value="${S.settings.departure}"></div>
-      <div class="set-row"><label>🎯 Tagesziel</label><div class="seg" id="goal">${[10, 20, 30].map(g => `<button data-g="${g}" class="${S.settings.goal === g ? "on" : ""}">${g / 10}×</button>`).join("")}</div></div>
-      <div class="set-row"><label>🗣️ Tempo</label><div class="seg" id="spd"><button data-s="0" class="${S.settings.slow ? "" : "on"}">Normal</button><button data-s="1" class="${S.settings.slow ? "on" : ""}">Langsam</button></div></div>
-      <div class="set-row"><label for="vc">🔊 Stimme</label>${vs.length ? `<select id="vc">${vs.map(v => `<option value="${esc(v.name)}"${v === vs[0] ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>` : `<small class="sub">Standard</small>`}</div>
-      <div class="set-row"><label>🔔 Töne</label><div class="seg" id="snd"><button data-v="1" class="${S.settings.sound ? "on" : ""}">An</button><button data-v="0" class="${S.settings.sound ? "" : "on"}">Aus</button></div></div>
-      <button class="btn ghost small" id="test" style="margin-top:8px">🔊 Stimme testen</button>
+      <div class="set-row"><label for="dep">${T.departure}</label><input type="date" id="dep" value="${S.settings.departure}"></div>
+      <div class="set-row"><label>${T.goal}</label><div class="seg" id="goal">${[10, 20, 30].map(g => `<button data-g="${g}" class="${S.settings.goal === g ? "on" : ""}">${g / 10}×</button>`).join("")}</div></div>
+      <div class="set-row"><label>${T.tempo}</label><div class="seg" id="spd"><button data-s="0" class="${S.settings.slow ? "" : "on"}">${T.normal}</button><button data-s="1" class="${S.settings.slow ? "on" : ""}">${T.slowLbl}</button></div></div>
+      <div class="set-row"><label for="vc">${T.voice}</label>${vs.length ? `<select id="vc">${vs.map(v => `<option value="${esc(v.name)}"${v === vs[0] ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>` : `<small class="sub">${T.standard}</small>`}</div>
+      <div class="set-row"><label>${T.sounds}</label><div class="seg" id="snd"><button data-v="1" class="${S.settings.sound ? "on" : ""}">${T.on}</button><button data-v="0" class="${S.settings.sound ? "" : "on"}">${T.off}</button></div></div>
+      <button class="btn ghost small" id="test" style="margin-top:8px">${T.testVoice}</button>
     </div>
-    <div class="card" style="font-size:16px"><b>💡 Hilfe</b><br>
-      • <b>Kein Ton?</b> Den Stumm-Schalter an der Seite vom iPhone prüfen und lauter machen.<br>
-      • Tagesziel 2× = etwa 2 Lektionen ≈ 10 Minuten.<br>
-      • Läuft auch ohne Internet (z. B. auf See), wenn die App einmal geöffnet war.<br>
-      • Bessere Stimmen: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → z. B. „Daniel (Erweitert)“ laden.</div>
-    <button class="btn ghost small" id="reset" style="color:var(--bad);margin-top:6px">Fortschritt zurücksetzen</button>
-    <p class="sub" style="text-align:center;font-size:13px;margin-top:20px">Ahoy! Englisch · mit ❤️ gemacht</p>`;
+    <div class="card" style="font-size:16px">${T.help}</div>
+    <button class="btn ghost small" id="reset" style="color:var(--bad);margin-top:6px">${T.reset}</button>
+    <p class="sub" style="text-align:center;font-size:13px;margin-top:20px">${T.footer}</p>`;
 }
 function bindMe(root) {
   $("#dep", root).onchange = e => { S.settings.departure = e.target.value; save(); };
@@ -1479,8 +1593,8 @@ function bindMe(root) {
   $$("#snd button", root).forEach(b => b.onclick = () => { S.settings.sound = b.dataset.v === "1"; save(); render(); beep(true); });
   const vc = $("#vc", root); if (vc) vc.onchange = () => { S.settings.voice = vc.value; save(); speak("Good morning! Welcome on board."); };
   $("#test", root).onclick = () => speak("Good morning! Welcome on board.");
-  $("#reset", root).onclick = () => sheet(`<h3>Wirklich zurücksetzen?</h3><p>Alle Lektionen, XP und der Streak werden gelöscht.</p>
-    <button class="btn" id="no">Nein, behalten</button><button class="btn ghost" id="yes" style="color:var(--bad)">Ja, alles löschen</button>`, s => {
+  $("#reset", root).onclick = () => sheet(`<h3>${T.resetT}</h3><p>${T.resetS}</p>
+    <button class="btn" id="no">${T.resetNo}</button><button class="btn ghost" id="yes" style="color:var(--bad)">${T.resetYes}</button>`, s => {
     $("#no", s).onclick = closeSheet;
     $("#yes", s).onclick = () => { const keep = S.settings; S = JSON.parse(JSON.stringify(DEF)); S.settings = keep; save(); closeSheet(); render(); };
   });
@@ -1497,6 +1611,7 @@ $$(".tab").forEach(t => t.onclick = () => {
   if (VIEW === t.dataset.v && t.dataset.v === "listen") LISTEN_OPEN = null;
   VIEW = t.dataset.v; render(); window.scrollTo(0, 0);
 });
+$$(".tab").forEach((t, i) => { const ic = t.querySelector(".ic").outerHTML; t.innerHTML = ic + T.tabs[i]; });
 render();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

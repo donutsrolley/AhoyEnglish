@@ -1,5 +1,5 @@
 // Offline-Speicher: App funktioniert auch ohne Internet (z. B. auf See)
-const CACHE = "ahoy-v1";
+const CACHE = "ahoy-v2";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
